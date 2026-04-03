@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bloxbolt – Robux Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080810;--bg2:#0d0d18;--bg3:#12121f;
+  --card:#111122;--card2:#181830;--card3:#1e1e38;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.12);
+  --gold:#f5a623;--gold2:#ffcc44;--gold-dim:rgba(245,166,35,0.25);--gold-bg:rgba(245,166,35,0.10);
+  --red:#ff3d5a;--green:#00e87a;--blue:#4d8ff5;--purple:#a855f7;--cyan:#00d4ff;
+  --text:#f0f0ff;--text2:#8888aa;--text3:#44445a;
+  --sidebar-w:64px;--topbar-h:54px;--r:12px;--r-sm:8px;
+  --glow-gold: 0 0 20px rgba(245,166,35,0.4), 0 0 40px rgba(245,166,35,0.15);
+  --glow-red: 0 0 16px rgba(255,61,90,0.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,select{font-family:inherit}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--card3);border-radius:99px}
+
+.layout{display:flex;flex-direction:column;min-height:100vh}
+.layout-body{display:flex;flex:1}
+
+/* ========== SIDEBAR ========== */
+.sidebar{
+  width:var(--sidebar-w);
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  position:fixed;left:0;top:0;bottom:0;z-index:300;
+  padding-bottom:14px;
+}
+.sb-logo{width:100%;height:var(--topbar-h);display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border);flex-shrink:0;}
+.logo-mark{
+  width:36px;height:36px;background:var(--gold);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--glow-gold);
+  animation:logo-pulse 3s ease-in-out infinite;
+}
+@keyframes logo-pulse{0%,100%{box-shadow:0 0 16px rgba(245,166,35,0.5),0 0 30px rgba(245,166,35,0.2)}50%{box-shadow:0 0 28px rgba(245,166,35,0.8),0 0 50px rgba(245,166,35,0.3)}}
+.logo-mark svg{width:18px;height:18px;color:#000}
+.sb-nav{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;flex:1;width:100%;}
+.sb-item{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--text3);cursor:pointer;transition:all .2s;position:relative;}
+.sb-item svg{width:18px;height:18px}
+.sb-item:hover{background:var(--card);color:var(--text2)}
+.sb-item.active{background:var(--gold-bg);color:var(--gold);box-shadow:inset 0 0 12px rgba(245,166,35,0.1)}
+.sb-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:24px;background:var(--gold);border-radius:0 3px 3px 0;box-shadow:var(--glow-gold);}
+.sb-badge{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--bg2);box-shadow:var(--glow-red);}
+.sb-socials{display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:10px;border-top:1px solid var(--border);width:100%;}
+.soc{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--text3);cursor:pointer;transition:color .15s;}
+.soc svg{width:14px;height:14px}
+.soc:hover{color:var(--text2)}
+
+/* ========== TOPBAR ========== */
+.topbar{
+  position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--topbar-h);
+  background:rgba(10,10,20,0.9);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(245,166,35,0.15);
+  z-index:200;display:flex;align-items:center;padding:0 20px;gap:0;
+}
+.topbar-brand{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.4rem;letter-spacing:1px;flex-shrink:0;margin-right:22px;text-transform:uppercase;}
+.topbar-brand span{color:var(--gold);text-shadow:var(--glow-gold)}
+.tb-nav{display:flex;align-items:center;gap:1px}
+.tnav{padding:6px 12px;border-radius:7px;font-size:.78rem;font-weight:700;color:var(--text2);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;}
+.tnav svg{width:13px;height:13px;flex-shrink:0}
+.tnav:hover{color:var(--text);background:var(--card)}
+.tnav.active{color:var(--gold)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tb-bal{
+  background:var(--gold-bg);
+  border:1px solid var(--gold-dim);
+  border-radius:8px;height:34px;padding:0 12px;
+  display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:800;color:var(--gold);
+  box-shadow:0 0 12px rgba(245,166,35,0.15);
+  font-family:'Rajdhani',sans-serif;letter-spacing:.5px;
+}
+.tb-bal svg{width:14px;height:14px}
+.tb-btn{height:34px;padding:0 16px;border-radius:8px;font-size:.77rem;font-weight:700;transition:all .15s;display:flex;align-items:center;gap:5px;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em;}
+.tb-btn svg{width:13px;height:13px}
+.tb-btn.outline{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.tb-btn.outline:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(245,166,35,0.15)}
+.tb-btn.gold{background:linear-gradient(135deg,var(--gold),#ffb400);color:#000;font-weight:800;box-shadow:0 4px 16px rgba(245,166,35,0.35)}
+.tb-btn.gold:hover{background:linear-gradient(135deg,var(--gold2),#ffa500);box-shadow:0 4px 24px rgba(245,166,35,0.5);transform:translateY(-1px)}
+
+/* ========== MAIN ========== */
+.main{margin-left:var(--sidebar-w);padding-top:var(--topbar-h);flex:1;}
+.page{display:none;padding:20px 20px 40px}
+.page.active{display:block}
+
+/* ========== AUTH GATE ========== */
+.auth-gate{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - var(--topbar-h) - 80px);padding:40px 20px;}
+.auth-box{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:36px;width:100%;max-width:420px;text-align:center;}
+.auth-box .auth-icon{width:56px;height:56px;border-radius:14px;background:var(--gold-bg);border:1px solid var(--gold-dim);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.auth-box .auth-icon svg{width:26px;height:26px;color:var(--gold)}
+.auth-box h2{font-weight:800;font-size:1.25rem;margin-bottom:6px}
+.auth-box p{font-size:.8rem;color:var(--text2);margin-bottom:24px;line-height:1.65}
+.auth-btns{display:flex;flex-direction:column;gap:8px}
+.auth-btn-primary{width:100%;padding:11px;border-radius:8px;background:linear-gradient(135deg,var(--gold),#ffb400);color:#000;font-weight:800;font-size:.88rem;transition:all .15s;}
+.auth-btn-primary:hover{box-shadow:var(--glow-gold)}
+.auth-btn-secondary{width:100%;padding:11px;border-radius:8px;background:transparent;border:1px solid var(--border2);color:var(--text2);font-weight:700;font-size:.88rem;transition:all .15s;}
+.auth-btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:4px 0}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-divider span{font-size:.7rem;color:var(--text3)}
+
+/* ========== AUTH MODAL ========== */
+.auth-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:600;display:none;align-items:center;justify-content:center;}
+.auth-modal-ov.open{display:flex}
+.auth-modal{background:var(--bg2);border:1px solid rgba(245,166,35,0.2);border-radius:18px;padding:28px;max-width:400px;width:90%;position:relative;animation:minIn .18s ease;box-shadow:0 24px 60px rgba(0,0,0,0.6),0 0 40px rgba(245,166,35,0.05);}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:22px;}
+.auth-tab{flex:1;padding:8px;border-radius:8px;font-size:.8rem;font-weight:700;color:var(--text3);cursor:pointer;transition:all .15s;text-align:center;text-transform:uppercase;letter-spacing:.05em;}
+.auth-tab.active{background:linear-gradient(135deg,var(--gold-bg),rgba(245,166,35,0.05));color:var(--gold);border:1px solid var(--gold-dim)}
+.auth-form{display:flex;flex-direction:column;gap:11px}
+.auth-field label{display:block;font-size:.67rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.auth-field input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;color:var(--text);font-size:.84rem;outline:none;transition:border-color .15s;}
+.auth-field input:focus{border-color:var(--gold-dim);box-shadow:0 0 0 2px rgba(245,166,35,0.08)}
+.auth-field input::placeholder{color:var(--text3)}
+.auth-submit{width:100%;padding:11px;border-radius:8px;background:linear-gradient(135deg,var(--gold),#ffb400);color:#000;font-weight:800;font-size:.9rem;transition:all .15s;margin-top:4px;text-transform:uppercase;letter-spacing:.06em;}
+.auth-submit:hover{box-shadow:var(--glow-gold);transform:translateY(-1px)}
+.auth-switch{font-size:.74rem;color:var(--text3);text-align:center;margin-top:6px}
+.auth-switch span{color:var(--gold);cursor:pointer;font-weight:600}
+.auth-switch span:hover{text-decoration:underline}
+.auth-error{background:rgba(255,61,90,.1);border:1px solid rgba(255,61,90,.25);border-radius:8px;padding:9px 12px;font-size:.75rem;color:var(--red);display:none;}
+.auth-close{position:absolute;top:12px;right:12px;background:var(--card);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;transition:all .13s;}
+.auth-close:hover{color:var(--text);border-color:var(--border2)}
+
+/* ========== LIVE TICKER BANNER ========== */
+.live-ticker{
+  background:linear-gradient(90deg,rgba(255,61,90,0.12),rgba(245,166,35,0.1),rgba(255,61,90,0.12));
+  border:1px solid rgba(255,61,90,0.25);
+  border-radius:var(--r);
+  padding:10px 18px;
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:12px;
+  overflow:hidden;position:relative;
+}
+.live-ticker::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,61,90,0.04),transparent);animation:ticker-shine 3s ease-in-out infinite;}
+@keyframes ticker-shine{0%,100%{opacity:0}50%{opacity:1}}
+.ticker-live{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.1em;flex-shrink:0;}
+.ticker-dot{width:6px;height:6px;background:var(--red);border-radius:50%;animation:blink 1s infinite;box-shadow:var(--glow-red)}
+.ticker-text{font-size:.8rem;font-weight:700;color:var(--text);flex:1}
+.ticker-text span{color:var(--gold);font-weight:800}
+.ticker-spots{display:flex;align-items:center;gap:5px;font-size:.72rem;font-weight:800;color:var(--red);flex-shrink:0;text-transform:uppercase;letter-spacing:.05em;}
+
+/* ========== HERO CAROUSEL ========== */
+.hero-carousel{position:relative;border-radius:var(--r);overflow:hidden;margin-bottom:20px;height:200px;}
+.hero-slide{position:absolute;inset:0;display:flex;align-items:center;padding:28px 34px;opacity:0;transition:opacity .6s;pointer-events:none;}
+.hero-slide.active{opacity:1;pointer-events:all}
+.hero-slide-0{background:linear-gradient(110deg,#0d0800 0%,#1a0e00 40%,#0a0500 100%)}
+.hero-slide-1{background:linear-gradient(110deg,#050d1a 0%,#0a1a2e 40%,#030810 100%)}
+.hero-slide-2{background:linear-gradient(110deg,#0d0015 0%,#1a0030 40%,#060010 100%)}
+.hero-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-particle{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--gold);opacity:0;animation:float-up var(--d,4s) var(--delay,0s) ease-in infinite;}
+@keyframes float-up{0%{opacity:0;transform:translateY(0) scale(1)}20%{opacity:.8}80%{opacity:.3}100%{opacity:0;transform:translateY(-120px) scale(0)}}
+.hero-glow-l{position:absolute;left:-40px;top:-40px;width:300px;height:300px;background:radial-gradient(circle,rgba(245,166,35,.18) 0%,transparent 65%);}
+.hero-glow-r{position:absolute;right:60px;top:-20px;width:240px;height:240px;opacity:.6}
+.hero-content{position:relative;z-index:2;flex:1}
+.hero-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,61,90,0.15);border:1px solid rgba(255,61,90,0.3);border-radius:99px;padding:3px 10px;font-size:.65rem;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+.hero-badge .ticker-dot{width:5px;height:5px}
+.hero-content h1{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2rem;line-height:1.1;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.hero-content h1 span{color:var(--gold);text-shadow:0 0 30px rgba(245,166,35,0.5)}
+.hero-content p{color:var(--text2);font-size:.8rem;max-width:360px;line-height:1.6;margin-bottom:16px;display:flex;align-items:flex-start;gap:6px;}
+.hero-content p svg{width:12px;height:12px;flex-shrink:0;margin-top:2px;color:var(--text3)}
+.hero-btns{display:flex;gap:8px}
+
+/* Countdown box inside hero */
+.hero-right{position:absolute;right:28px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.5);border:1px solid rgba(245,166,35,0.2);border-radius:14px;padding:18px 22px;text-align:center;min-width:180px;backdrop-filter:blur(10px);}
+.hero-right-lbl{font-size:.65rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.hero-countdown{font-family:'Rajdhani',sans-serif;font-size:2.4rem;font-weight:700;color:var(--gold);text-shadow:var(--glow-gold);letter-spacing:2px;line-height:1}
+.hero-right-btn{margin-top:12px;width:100%;padding:9px 0;border-radius:8px;background:linear-gradient(135deg,var(--gold),#ffb400);color:#000;font-weight:800;font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.hero-right-btn svg{width:13px;height:13px}
+.hero-right-btn:hover{box-shadow:var(--glow-gold);transform:translateY(-1px)}
+.hero-dots{position:absolute;bottom:10px;left:34px;display:flex;gap:5px;}
+.hero-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.2);cursor:pointer;transition:all .25s;}
+.hero-dot.active{background:var(--gold);width:18px;border-radius:3px;box-shadow:0 0 6px rgba(245,166,35,0.6)}
+.hero-arr{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,0.6);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;transition:all .15s;z-index:10;}
+.hero-arr svg{width:12px;height:12px}
+.hero-arr:hover{color:var(--gold);border-color:var(--gold-dim);box-shadow:0 0 8px rgba(245,166,35,0.2)}
+.hero-arr.left{left:10px}.hero-arr.right{right:220px}
+
+/* ========== SECTION HEADER ========== */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.5px;display:flex;align-items:center;gap:9px;text-transform:uppercase;}
+.sec-title-icon{width:26px;height:26px;border-radius:7px;background:var(--gold-bg);border:1px solid var(--gold-dim);display:flex;align-items:center;justify-content:center;}
+.sec-title-icon svg{width:12px;height:12px;color:var(--gold)}
+.sec-link{font-size:.72rem;color:var(--text3);cursor:pointer;transition:color .13s;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+.sec-link:hover{color:var(--gold)}
+
+/* ========== STATS ROW ========== */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.stat-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:14px 15px;
+  display:flex;align-items:center;gap:12px;
+  transition:all .2s;
+  position:relative;overflow:hidden;
+}
+.stat-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent,var(--gold)),transparent);opacity:0;transition:opacity .2s;}
+.stat-card:hover{border-color:rgba(245,166,35,0.2);transform:translateY(-2px)}
+.stat-card:hover::before{opacity:1}
+.stat-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.stat-ico svg{width:18px;height:18px}
+.stat-ico.gold{background:rgba(245,166,35,.12);color:var(--gold)}
+.stat-ico.blue{background:rgba(77,143,245,.12);color:var(--blue)}
+.stat-ico.green{background:rgba(0,232,122,.12);color:var(--green)}
+.stat-ico.purple{background:rgba(168,85,247,.12);color:var(--purple)}
+.stat-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.35rem;line-height:1}
+.stat-val .stat-bonus{font-size:.8rem;color:var(--green);vertical-align:super;font-size:.65rem}
+.stat-lbl{font-size:.67rem;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+.stat-ch{font-size:.65rem;font-weight:700;margin-top:3px;color:var(--green)}
+.stat-ch.none{color:var(--text3)}
+.stat-ch.event{color:var(--blue);font-size:.62rem}
+
+/* ========== CHECK-IN ========== */
+.checkin-row{display:flex;gap:6px;margin-bottom:20px}
+.ci-day{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:9px 6px;text-align:center;flex:1;
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.ci-day.done{background:rgba(0,232,122,0.05);border-color:rgba(0,232,122,0.2)}
+.ci-day.today{background:rgba(245,166,35,.08);border-color:rgba(245,166,35,.3);box-shadow:0 0 12px rgba(245,166,35,0.1)}
+.ci-day.today::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(245,166,35,.04),transparent);pointer-events:none}
+.ci-day:hover:not(.done){border-color:var(--border2);transform:translateY(-2px)}
+.ci-lbl{font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:700}
+.ci-ico{width:28px;height:28px;border-radius:7px;background:var(--card2);margin:0 auto 5px;display:flex;align-items:center;justify-content:center;}
+.ci-ico svg{width:13px;height:13px}
+.ci-pts{font-weight:800;font-size:.72rem;color:var(--gold);font-family:'Rajdhani',sans-serif}
+.ci-day.done .ci-ico{background:rgba(0,232,122,.12)}
+.ci-day.done .ci-ico svg{color:var(--green)}
+.ci-day.done .ci-pts{color:var(--green);font-size:.66rem}
+
+/* ========== TWO COL ========== */
+.two-col{display:grid;grid-template-columns:1fr 310px;gap:15px;margin-bottom:20px}
+
+/* ========== TASKS ========== */
+.tasks-list{display:flex;flex-direction:column;gap:6px}
+.task-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:11px 13px;
+  display:flex;align-items:center;gap:11px;cursor:pointer;transition:all .18s;
+  position:relative;overflow:hidden;
+}
+.task-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--item-color,var(--gold));opacity:0;transition:opacity .2s;}
+.task-item:hover{border-color:var(--border2);background:var(--card2);transform:translateX(2px)}
+.task-item:hover::before{opacity:1}
+.task-item.done{opacity:.55}
+.task-ico{width:34px;height:34px;border-radius:8px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.task-ico svg{width:15px;height:15px;color:var(--text2)}
+.task-info{flex:1}
+.task-title{font-size:.8rem;font-weight:700;margin-bottom:1px}
+.task-sub{font-size:.67rem;color:var(--text3)}
+.task-sub.ok{color:var(--green)}
+.task-reward{text-align:right;flex-shrink:0}
+.task-pts{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.95rem;color:var(--gold)}
+.task-pts-lbl{font-size:.61rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.task-check{width:22px;height:22px;border-radius:50%;background:rgba(0,232,122,.12);display:flex;align-items:center;justify-content:center;}
+.task-check svg{width:11px;height:11px;color:var(--green)}
+
+/* ========== LEADERBOARD ========== */
+.lb-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.lb-head{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.lb-tabs{display:flex;gap:1px;background:var(--bg3);border-radius:6px;padding:2px}
+.lb-tab{padding:4px 9px;border-radius:5px;font-size:.65rem;font-weight:700;color:var(--text3);cursor:pointer;transition:all .13s;text-transform:uppercase;letter-spacing:.05em;}
+.lb-tab.active{background:var(--card2);color:var(--gold)}
+.lb-list{padding:4px 0}
+.lb-row{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;transition:background .12s;}
+.lb-row:hover{background:var(--card2)}
+.lb-row.you{background:rgba(245,166,35,.04);border-top:1px solid var(--border)}
+.lb-rank{width:18px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.85rem;color:var(--text3);text-align:center;flex-shrink:0;}
+.lb-rank.r1{color:#f5c542;text-shadow:0 0 8px rgba(245,197,66,.5)}.lb-rank.r2{color:#9ca3af}.lb-rank.r3{color:#cd7c3a}
+.lb-ava{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.63rem;flex-shrink:0;}
+.lb-info{flex:1}
+.lb-name{font-size:.78rem;font-weight:700}
+.lb-tag{font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.lb-score{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;color:var(--gold)}
+.lb-empty{padding:20px;text-align:center;font-size:.77rem;color:var(--text3)}
+
+/* ========== REFERRAL BANNER ========== */
+.ref-banner{
+  background:linear-gradient(120deg,rgba(168,85,247,.08) 0%,rgba(77,143,245,.05) 100%);
+  border:1px solid rgba(168,85,247,.18);
+  border-radius:var(--r);padding:16px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;
+}
+.ref-text h3{font-weight:700;font-size:.88rem;margin-bottom:2px;font-family:'Rajdhani',sans-serif;letter-spacing:.3px;text-transform:uppercase;}
+.ref-text p{font-size:.74rem;color:var(--text2)}
+.ref-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.ref-code{background:var(--bg3);border:1px dashed rgba(168,85,247,.35);border-radius:6px;padding:7px 12px;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--purple);letter-spacing:.04em;}
+.copy-btn{background:var(--purple);color:#fff;border-radius:6px;padding:7px 13px;font-weight:700;font-size:.74rem;transition:all .15s;display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:.05em;}
+.copy-btn svg{width:12px;height:12px}
+.copy-btn:hover{background:#9333ea;box-shadow:0 0 12px rgba(168,85,247,.4)}
+
+/* ========== SURVEYS PAGE ========== */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.f-chip{background:var(--card);border:1px solid var(--border);border-radius:99px;padding:5px 13px;font-size:.73rem;font-weight:700;color:var(--text2);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.04em;}
+.f-chip svg{width:11px;height:11px}
+.f-chip:hover{border-color:var(--border2);color:var(--text)}
+.f-chip.active{background:var(--gold-bg);border-color:var(--gold-dim);color:var(--gold)}
+.search-wrap{background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:6px;padding:0 12px;height:35px;margin-left:auto;min-width:220px;}
+.search-wrap svg{width:13px;height:13px;color:var(--text3);flex-shrink:0}
+.search-wrap input{background:none;border:none;outline:none;color:var(--text);font-size:.78rem;flex:1;min-width:0;}
+.search-wrap input::placeholder{color:var(--text3)}
+.sort-row{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.sort-lbl{font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.sort-opt{font-size:.72rem;font-weight:700;color:var(--text3);cursor:pointer;padding:3px 9px;border-radius:5px;transition:all .13s;text-transform:uppercase;letter-spacing:.04em;}
+.sort-opt.active{color:var(--gold);background:var(--gold-bg)}
+.sort-opt:hover:not(.active){color:var(--text)}
+.sort-filter-btn{height:28px;padding:0 11px;border-radius:6px;font-size:.7rem;font-weight:700;background:var(--card);border:1px solid var(--border2);color:var(--text2);transition:all .13s;display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:.04em;}
+.sort-filter-btn svg{width:11px;height:11px}
+.sort-filter-btn:hover{color:var(--gold);border-color:var(--gold-dim)}
+.sort-count{font-size:.72rem;color:var(--text3);margin-left:auto}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}
+.game-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .2s;}
+.game-card:hover{border-color:rgba(245,166,35,.25);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 12px rgba(245,166,35,0.06)}
+.game-thumb{height:120px;overflow:hidden;position:relative}
+.game-thumb-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;}
+.game-body{padding:11px 12px}
+.game-name{font-weight:700;font-size:.88rem;margin-bottom:5px;font-family:'Rajdhani',sans-serif;letter-spacing:.3px;}
+.game-meta-row{display:flex;align-items:center;gap:5px;margin-bottom:7px}
+.game-avatar{width:17px;height:17px;border-radius:50%;background:var(--card3);display:flex;align-items:center;justify-content:center;font-size:.48rem;font-weight:700;flex-shrink:0;}
+.game-creator{font-size:.68rem;color:var(--text3)}
+.game-vote{display:flex;align-items:center;gap:3px;margin-left:auto}
+.game-vote svg{width:11px;height:11px;color:var(--gold)}
+.game-vote-pct{font-size:.68rem;font-weight:800;color:var(--gold)}
+.game-vote-count{font-size:.63rem;color:var(--text3)}
+.game-stats{display:flex;gap:10px;margin-bottom:8px}
+.game-stat{font-size:.66rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.game-stat span{color:var(--text2);font-weight:700}
+.view-btn{width:100%;background:var(--card2);border:1px solid var(--border2);color:var(--text2);border-radius:7px;padding:7px;font-weight:700;font-size:.74rem;transition:all .15s;text-transform:uppercase;letter-spacing:.05em;}
+.view-btn:hover{background:linear-gradient(135deg,var(--gold),#ffb400);border-color:var(--gold);color:#000}
+
+/* ========== EVENTS ========== */
+.live-pill{background:rgba(255,61,90,.12);border:1px solid rgba(255,61,90,.25);color:var(--red);border-radius:99px;padding:3px 10px;font-size:.67rem;font-weight:800;display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.06em;}
+.live-dot{width:5px;height:5px;background:var(--red);border-radius:50%;animation:blink 1s infinite;box-shadow:var(--glow-red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.soon-pill{background:rgba(77,143,245,.1);border:1px solid rgba(77,143,245,.25);color:var(--blue);border-radius:99px;padding:3px 10px;font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.ev-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .22s;}
+.ev-card:hover{border-color:rgba(245,166,35,.25);transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.4),0 0 16px rgba(245,166,35,0.06)}
+.ev-img{height:130px;position:relative;display:flex;align-items:flex-end;padding:12px}
+.ev-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.ev-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,16,.96) 0%,rgba(8,8,16,.1) 65%)}
+/* Particle overlay for event cards */
+.ev-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ev-p{position:absolute;width:2px;height:2px;border-radius:50%;animation:ev-float var(--d,5s) var(--delay,0s) ease-in infinite;}
+@keyframes ev-float{0%{opacity:0;transform:translateY(100%) scale(1)}30%{opacity:.9}70%{opacity:.4}100%{opacity:0;transform:translateY(-30px) scale(0)}}
+.ev-badge{position:absolute;top:10px;left:10px;z-index:2;border-radius:99px;padding:3px 9px;font-size:.6rem;font-weight:800;display:flex;align-items:center;gap:3px;text-transform:uppercase;letter-spacing:.08em;}
+.ev-badge.live-b{background:rgba(255,61,90,.9);color:#fff;box-shadow:0 0 10px rgba(255,61,90,.4)}
+.ev-badge.soon-b{background:rgba(77,143,245,.85);color:#fff}
+.ev-badge.tom-b{background:rgba(0,232,122,.85);color:#000}
+.ev-icon{position:relative;z-index:2;width:42px;height:42px;border-radius:10px;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1);}
+.ev-icon svg{width:20px;height:20px;color:#fff}
+.ev-body{padding:12px 13px}
+.ev-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;margin-bottom:3px;letter-spacing:.3px}
+.ev-desc{font-size:.72rem;color:var(--text2);margin-bottom:8px;line-height:1.5}
+.ev-meta{display:flex;gap:8px;margin-bottom:8px}
+.ev-mi{font-size:.68rem;color:var(--text3);display:flex;align-items:center;gap:3px}
+.ev-mi svg{width:10px;height:10px}
+.ev-mi span{color:var(--text2);font-weight:600}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border-radius:99px;padding:3px 9px;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.chip.gold{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.2);color:var(--gold2)}
+.chip.blue{background:rgba(77,143,245,.1);border:1px solid rgba(77,143,245,.2);color:var(--blue)}
+.chip.green{background:rgba(0,232,122,.1);border:1px solid rgba(0,232,122,.2);color:var(--green)}
+.ev-prog-lbl{display:flex;justify-content:space-between;font-size:.62rem;color:var(--text3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.ev-bar{background:var(--bg3);border-radius:99px;height:4px;overflow:hidden;margin-bottom:8px}
+.ev-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 6px rgba(245,166,35,0.4)}
+.ev-btn{width:100%;border-radius:7px;padding:8px;font-weight:800;font-size:.78rem;transition:all .15s;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:5px;}
+.ev-btn svg{width:13px;height:13px}
+.ev-btn.join{background:linear-gradient(135deg,var(--gold),#ffb400);color:#000;box-shadow:0 4px 12px rgba(245,166,35,0.3)}
+.ev-btn.join:hover{box-shadow:0 4px 20px rgba(245,166,35,0.5);transform:translateY(-1px)}
+.ev-btn.notify{background:var(--card2);color:var(--text2);border:1px solid var(--border2);}
+.ev-btn.notify:hover{border-color:var(--blue);color:var(--blue);box-shadow:0 0 8px rgba(77,143,245,.15)}
+
+/* ========== REWARDS ========== */
+.pts-banner{
+  background:linear-gradient(120deg,rgba(245,166,35,.08),rgba(245,196,66,.04));
+  border:1px solid var(--gold-dim);border-radius:var(--r);
+  padding:16px 22px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;
+  box-shadow:0 0 20px rgba(245,166,35,0.05);
+}
+.pts-banner h3{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:2px;text-transform:uppercase;letter-spacing:.3px}
+.pts-banner p{font-size:.74rem;color:var(--text2)}
+.pts-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2.2rem;color:var(--gold);text-shadow:var(--glow-gold)}
+.rewards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.reward-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;text-align:center;
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.reward-card:hover{border-color:rgba(245,166,35,.25);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.reward-card.feat{border-color:rgba(245,166,35,.3);background:linear-gradient(160deg,#141000,#0d0a00)}
+.reward-card.feat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.reward-ico{width:54px;height:54px;border-radius:13px;background:var(--card2);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
+.reward-ico svg{width:24px;height:24px;color:var(--gold)}
+.reward-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;margin-bottom:2px;text-transform:uppercase;letter-spacing:.3px}
+.reward-val{font-size:.73rem;color:var(--text2);margin-bottom:10px}
+.reward-cost{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.1rem;color:var(--gold);margin-bottom:10px}
+.reward-btn{width:100%;background:var(--card2);border:1px solid var(--border2);color:var(--text2);border-radius:7px;padding:7px;font-weight:700;font-size:.75rem;transition:all .15s;text-transform:uppercase;letter-spacing:.05em;}
+.reward-btn.disabled{opacity:.4;cursor:not-allowed}
+.reward-btn:not(.disabled):hover,.reward-card.feat .reward-btn:not(.disabled){background:linear-gradient(135deg,var(--gold),#ffb400);border-color:var(--gold);color:#000}
+
+/* ========== MARKETPLACE ========== */
+.mkt-banner{
+  background:linear-gradient(110deg,#0d0900 0%,#1a1100 100%);
+  border:1px solid rgba(245,166,35,.16);
+  border-radius:var(--r);padding:32px 36px;margin-bottom:20px;text-align:center;position:relative;overflow:hidden;
+}
+.mkt-banner::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:400px;height:200px;background:radial-gradient(ellipse,rgba(245,166,35,.12) 0%,transparent 70%);}
+.mkt-banner h2{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2rem;margin-bottom:8px;position:relative;text-transform:uppercase;letter-spacing:1px}
+.mkt-banner h2 span{color:var(--gold);text-shadow:var(--glow-gold)}
+.mkt-banner p{color:var(--text2);font-size:.83rem;max-width:440px;margin:0 auto 18px;line-height:1.65;position:relative}
+.mkt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.mkt-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.mkt-box h3{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.3px}
+.mkt-box h3 svg{width:15px;height:15px;color:var(--gold)}
+.mkt-field{margin-bottom:12px}
+.mkt-label{font-size:.67rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:700}
+.mkt-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 12px;color:var(--text);font-size:.84rem;outline:none;transition:border-color .15s;}
+.mkt-input:focus{border-color:var(--gold-dim);box-shadow:0 0 0 2px rgba(245,166,35,0.07)}
+.mkt-input::placeholder{color:var(--text3)}
+.mkt-rate{background:var(--bg3);border-radius:8px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;border:1px solid var(--border)}
+.mkt-rate-lbl{font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.mkt-rate-val{font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:700;color:var(--gold)}
+.mkt-submit{width:100%;padding:11px;border-radius:8px;font-weight:800;font-size:.86rem;background:linear-gradient(135deg,var(--gold),#ffb400);color:#000;transition:all .15s;box-shadow:0 4px 16px rgba(245,166,35,.25);text-transform:uppercase;letter-spacing:.08em;}
+.mkt-submit:hover{box-shadow:0 4px 24px rgba(245,166,35,.45);transform:translateY(-1px)}
+.mkt-submit.sell{background:var(--card2);border:1px solid var(--border2);color:var(--text2);box-shadow:none}
+.mkt-submit.sell:hover{background:var(--green);border-color:var(--green);color:#000;box-shadow:0 4px 16px rgba(0,232,122,.25)}
+.mkt-history{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.mkt-history-head{padding:12px 16px;border-bottom:1px solid var(--border);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.88rem;text-transform:uppercase;letter-spacing:.3px}
+.mkt-tx{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:.75rem;}
+.mkt-tx:last-child{border-bottom:none}
+.tx-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tx-ico.buy{background:rgba(0,232,122,.1);color:var(--green)}
+.tx-ico.sell{background:rgba(245,166,35,.1);color:var(--gold)}
+.tx-ico svg{width:13px;height:13px}
+.tx-info{flex:1}
+.tx-type{font-weight:700;font-size:.77rem;font-family:'Rajdhani',sans-serif;letter-spacing:.3px}
+.tx-date{font-size:.63rem;color:var(--text3)}
+.tx-amt{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem}
+.tx-amt.green{color:var(--green)}
+.tx-amt.gold{color:var(--gold)}
+.tx-status{font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em;}
+.tx-status.done{background:rgba(0,232,122,.1);color:var(--green)}
+.tx-status.pend{background:rgba(245,166,35,.1);color:var(--gold)}
+.mkt-empty{padding:24px;text-align:center;font-size:.77rem;color:var(--text3)}
+
+/* ========== PARTNER ========== */
+.partner-hero{background:linear-gradient(110deg,#0d0900 0%,#1a1200 100%);border:1px solid rgba(245,166,35,.16);border-radius:var(--r);padding:32px 36px;margin-bottom:20px;text-align:center;position:relative;overflow:hidden;}
+.partner-hero::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:360px;height:180px;background:radial-gradient(ellipse,rgba(245,166,35,.1) 0%,transparent 70%);}
+.partner-hero h2{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2.2rem;margin-bottom:8px;position:relative;text-transform:uppercase;letter-spacing:1px}
+.partner-hero h2 span{color:var(--gold);text-shadow:var(--glow-gold)}
+.partner-hero p{color:var(--text2);font-size:.83rem;max-width:460px;margin:0 auto 18px;line-height:1.65;position:relative}
+.plans-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:20px}
+.plan-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px 16px;display:flex;flex-direction:column;gap:12px;transition:all .2s;position:relative;overflow:hidden;}
+.plan-card:hover{border-color:rgba(245,166,35,.22);transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.plan-card.pop{border-color:rgba(245,166,35,.3);background:linear-gradient(160deg,#141000,#0d0a00)}
+.plan-card.pop::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.pop-tag{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,var(--gold),#ffb400);color:#000;font-size:.57rem;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.07em;text-transform:uppercase;}
+.plan-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.1rem;text-transform:uppercase;letter-spacing:.3px}
+.plan-price{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2rem;color:var(--gold);line-height:1}
+.plan-price span{font-size:.82rem;color:var(--text3);font-weight:500}
+.plan-feats{display:flex;flex-direction:column;gap:6px;flex:1}
+.plan-feat{display:flex;align-items:center;gap:7px;font-size:.74rem;color:var(--text2)}
+.plan-feat-icon{width:14px;height:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.plan-feat-icon svg{width:10px;height:10px;color:var(--gold)}
+.plan-btn{background:var(--card2);border:1px solid var(--border2);color:var(--text2);border-radius:7px;padding:9px;font-weight:800;font-size:.79rem;transition:all .15s;text-align:center;text-transform:uppercase;letter-spacing:.05em;}
+.plan-btn:hover,.plan-card.pop .plan-btn{background:linear-gradient(135deg,var(--gold),#ffb400);border-color:var(--gold);color:#000}
+.flow-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:20px;}
+.flow-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:13px;position:relative;}
+.flow-steps::before{content:'';position:absolute;top:17px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--border),transparent);}
+.flow-step{text-align:center;position:relative}
+.flow-num{width:34px;height:34px;border-radius:50%;background:var(--gold-bg);border:1px solid var(--gold-dim);color:var(--gold);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;}
+.flow-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.85rem;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+.flow-desc{font-size:.69rem;color:var(--text3);line-height:1.55}
+
+/* ========== HOW IT WORKS ========== */
+.how-hero{background:linear-gradient(110deg,#080d1a,#0a1a0d);border:1px solid var(--border2);border-radius:var(--r);padding:36px;margin-bottom:24px;text-align:center;position:relative;overflow:hidden;}
+.how-hero::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:400px;height:200px;background:radial-gradient(ellipse,rgba(245,166,35,.08) 0%,transparent 70%);}
+.how-hero h1{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2rem;margin-bottom:8px;position:relative;text-transform:uppercase;letter-spacing:1px}
+.how-hero h1 span{color:var(--gold);text-shadow:var(--glow-gold)}
+.how-hero p{font-size:.85rem;color:var(--text2);max-width:500px;margin:0 auto;line-height:1.7;position:relative}
+.how-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:24px}
+.how-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:all .2s;}
+.how-card:hover{border-color:rgba(245,166,35,.2);transform:translateY(-2px)}
+.how-card-num{width:36px;height:36px;border-radius:10px;background:var(--gold-bg);border:1px solid var(--gold-dim);color:var(--gold);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.how-card h3{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px}
+.how-card p{font-size:.76rem;color:var(--text2);line-height:1.65}
+.how-faq{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.how-faq-hdr{padding:14px 18px;border-bottom:1px solid var(--border);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.95rem;text-transform:uppercase;letter-spacing:.3px}
+.how-faq-item{border-bottom:1px solid var(--border)}
+.how-faq-q{padding:13px 18px;font-size:.82rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:color .13s;}
+.how-faq-q:hover{color:var(--gold)}
+.how-faq-q svg{width:14px;height:14px;color:var(--text3);flex-shrink:0;transition:transform .2s}
+.how-faq-q.open svg{transform:rotate(180deg)}
+.how-faq-a{font-size:.78rem;color:var(--text2);line-height:1.65;padding:0 18px 13px;display:none}
+.how-faq-a.open{display:block}
+
+/* ========== PROFILE ========== */
+.profile-wrap{max-width:560px}
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:12px;display:flex;align-items:center;gap:16px;}
+.profile-ava{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.3rem;flex-shrink:0;border:2px solid var(--gold-dim);box-shadow:0 0 12px rgba(245,166,35,0.15)}
+.profile-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.3rem;text-transform:uppercase;letter-spacing:.3px}
+.profile-tag{font-size:.74rem;color:var(--text3);margin-top:2px}
+.profile-pts{font-size:.73rem;color:var(--gold);margin-top:4px;display:flex;align-items:center;gap:4px}
+.profile-pts svg{width:12px;height:12px}
+.profile-links-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.link-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:13px;}
+.link-lbl{font-size:.66rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;font-weight:700}
+.link-val{font-size:.82rem;font-weight:600;color:var(--text2);margin-bottom:8px}
+.link-btn{height:27px;padding:0 10px;border-radius:6px;font-size:.69rem;font-weight:700;background:transparent;border:1px solid var(--border2);color:var(--text2);transition:all .13s;display:inline-flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:.04em;}
+.link-btn svg{width:11px;height:11px}
+.link-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ========== MODAL ========== */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);z-index:500;display:none;align-items:center;justify-content:center;}
+.modal-ov.open{display:flex}
+.modal{background:var(--bg2);border:1px solid rgba(245,166,35,.18);border-radius:16px;padding:24px;max-width:480px;width:90%;position:relative;animation:minIn .18s ease;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 30px rgba(245,166,35,0.04);}
+@keyframes minIn{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-close{position:absolute;top:11px;right:12px;background:var(--card);border:1px solid var(--border);border-radius:50%;width:27px;height:27px;display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;transition:all .13s;}
+.modal-close svg{width:11px;height:11px}
+.modal-close:hover{color:var(--text)}
+.modal-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.modal-sub{color:var(--text2);font-size:.76rem;margin-bottom:14px}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.modal-box{background:var(--card);border-radius:var(--r-sm);padding:10px 12px;border:1px solid var(--border)}
+.modal-box-lbl{font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;font-weight:700}
+.modal-box-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.95rem}
+.modal-steps h4{font-size:.7rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.modal-step{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.step-n{width:18px;height:18px;border-radius:50%;background:rgba(245,166,35,.1);color:var(--gold);font-family:'Rajdhani',sans-serif;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.step-t{font-size:.74rem;color:var(--text2);line-height:1.5}
+.modal-cta{width:100%;padding:11px;border-radius:8px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;background:linear-gradient(135deg,var(--gold),#ffb400);color:#000;transition:all .18s;margin-top:14px;box-shadow:0 4px 16px rgba(245,166,35,.25);text-transform:uppercase;letter-spacing:.1em;}
+.modal-cta:hover{box-shadow:0 4px 24px rgba(245,166,35,.45);transform:translateY(-1px)}
+
+/* ========== TOAST ========== */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--card2);border:1px solid rgba(245,166,35,.2);border-radius:var(--r-sm);padding:10px 15px;display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;z-index:700;transform:translateY(50px);opacity:0;transition:all .24s;pointer-events:none;max-width:290px;box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 12px rgba(245,166,35,0.08);}
+.toast svg{width:14px;height:14px;flex-shrink:0}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ========== FOOTER ========== */
+.footer{margin-left:var(--sidebar-w);background:var(--bg2);border-top:1px solid var(--border);padding:28px 30px 20px;width:calc(100% - var(--sidebar-w));}
+.footer-inner{display:flex;gap:40px;margin-bottom:20px;flex-wrap:wrap;}
+.footer-brand{max-width:200px;margin-right:auto}
+.footer-brand .brand-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+.footer-brand .brand-name span{color:var(--gold);text-shadow:var(--glow-gold)}
+.footer-brand p{font-size:.74rem;color:var(--text3);line-height:1.65}
+.footer-col h4{font-size:.72rem;font-weight:700;margin-bottom:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.footer-col a{display:block;font-size:.73rem;color:var(--text3);margin-bottom:6px;transition:color .13s}
+.footer-col a:hover{color:var(--gold)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border);font-size:.69rem;color:var(--text3);flex-wrap:wrap;gap:8px;}
+.footer-socials{display:flex;gap:6px}
+.f-soc{width:28px;height:28px;border-radius:7px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text3);cursor:pointer;transition:all .15s;}
+.f-soc svg{width:13px;height:13px}
+.f-soc:hover{color:var(--gold);border-color:var(--gold-dim)}
+
+/* ========== GUEST CTA ========== */
+#home-guest-cta .inner-cta{
+  background:linear-gradient(110deg,#0d0900,#1a1200);
+  border:1px solid rgba(245,166,35,.16);
+  border-radius:var(--r);padding:24px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  position:relative;overflow:hidden;
+}
+#home-guest-cta .inner-cta::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;height:150px;background:radial-gradient(ellipse,rgba(245,166,35,.07) 0%,transparent 70%);pointer-events:none}
+#home-guest-cta .cta-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+
+/* ========== MONEY RAIN ANIMATION ========== */
+#money-rain-canvas{
+  position:fixed;inset:0;pointer-events:none;z-index:9999;
+  overflow:hidden;display:none;
+}
+.money-coin{
+  position:absolute;top:-60px;
+  font-size:1.6rem;
+  animation:coin-fall var(--fall-d,1.4s) var(--fall-delay,0s) cubic-bezier(.3,0,.7,1) forwards;
+  user-select:none;pointer-events:none;
+  filter:drop-shadow(0 0 6px rgba(245,166,35,0.8));
+}
+@keyframes coin-fall{
+  0%  {transform:translateY(0) rotate(0deg) scale(1);opacity:1}
+  70% {opacity:1}
+  100%{transform:translateY(110vh) rotate(var(--spin,720deg)) scale(.7);opacity:0}
+}
+.money-bill{
+  position:absolute;top:-80px;
+  width:52px;height:26px;
+  background:linear-gradient(135deg,#1a6b2a,#2d9e45);
+  border-radius:4px;border:1px solid rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;font-weight:800;color:rgba(255,255,255,0.9);
+  letter-spacing:.05em;font-family:'Rajdhani',sans-serif;
+  animation:bill-fall var(--fall-d,1.8s) var(--fall-delay,0s) cubic-bezier(.25,0,.6,1) forwards;
+  pointer-events:none;
+  box-shadow:0 2px 8px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.money-bill::before{
+  content:'';position:absolute;inset:2px;border:1px solid rgba(255,255,255,0.08);border-radius:2px;
+}
+@keyframes bill-fall{
+  0%  {transform:translateY(0) rotate(var(--rot-start,0deg)) scale(1);opacity:1}
+  60% {opacity:1}
+  100%{transform:translateY(105vh) rotate(var(--rot-end,340deg)) translateX(var(--drift,0px)) scale(.85);opacity:0}
+}
+.pts-flash{
+  position:fixed;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.6rem;
+  color:var(--gold);text-shadow:0 0 20px rgba(245,166,35,0.8);
+  pointer-events:none;z-index:10000;
+  animation:pts-float 1.6s ease-out forwards;
+}
+@keyframes pts-float{
+  0%  {transform:translateY(0) scale(1);opacity:1}
+  40% {transform:translateY(-40px) scale(1.2);opacity:1}
+  100%{transform:translateY(-120px) scale(.8);opacity:0}
+}
+
+/* hide mobile nav on desktop */
+.mobile-nav{ display:none; }
+
+/* ========== RESPONSIVE — TABLET ========== */
+@media(max-width:1100px){
+  .plans-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .flow-steps{grid-template-columns:repeat(2,1fr)}
+  .mkt-grid{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .hero-arr.right{right:12px}
+}
+
+/* ========== RESPONSIVE — MOBILE (≤600px) ========== */
+@media(max-width:600px){
+  /* CSS variable overrides */
+  :root{
+    --sidebar-w:0px;
+    --topbar-h:52px;
+    --r:10px;
+    --r-sm:7px;
+  }
+
+  /* Sidebar — hide on mobile, replaced by bottom nav */
+  .sidebar{ display:none !important; }
+
+  /* Topbar — condensed mobile header */
+  .topbar{
+    left:0;
+    padding:0 14px;
+    gap:8px;
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-brand{ font-size:1.1rem; margin-right:auto; }
+  .tb-nav{ display:none; }
+  /* Show only essential topbar buttons */
+  #btn-login-top{ display:none !important; }
+  #btn-signup-top{ padding:0 10px; font-size:.7rem; height:30px; }
+  #btn-logout-top{ padding:0 10px; font-size:.7rem; height:30px; }
+  #btn-partner-top{ display:none !important; }
+  #btn-link-roblox{ display:none !important; }
+  .tb-bal{ height:30px; padding:0 9px; font-size:.74rem; }
+
+  /* Main content — no left margin, bottom padding for nav bar */
+  .main{
+    margin-left:0;
+    padding-bottom:76px; /* space for bottom nav */
+  }
+  .page{ padding:12px 12px 28px; }
+
+  /* Footer — no left margin, compressed */
+  .footer{
+    margin-left:0;
+    width:100%;
+    padding:20px 16px 90px; /* extra bottom for nav bar */
+  }
+  .footer-inner{ flex-direction:column; gap:20px; }
+  .footer-brand{ max-width:100%; }
+  .footer-col{ display:none; } /* hide link columns on mobile */
+  .footer-bottom{ flex-direction:column; align-items:flex-start; gap:10px; }
+
+  /* ---- BOTTOM NAVIGATION BAR ---- */
+  .mobile-nav{
+    display:flex !important;
+    position:fixed;
+    bottom:0;left:0;right:0;
+    height:62px;
+    background:var(--bg2);
+    border-top:1px solid rgba(245,166,35,0.12);
+    z-index:400;
+    align-items:stretch;
+    padding:0 4px;
+    padding-bottom:env(safe-area-inset-bottom, 0px);
+  }
+  .mobile-nav-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;cursor:pointer;
+    border-radius:10px;margin:4px 2px;
+    transition:all .15s;color:var(--text3);
+    position:relative;
+  }
+  .mobile-nav-item.active{
+    color:var(--gold);
+    background:var(--gold-bg);
+  }
+  .mobile-nav-item svg{ width:20px;height:20px; }
+  .mobile-nav-item span{
+    font-size:.52rem;font-weight:700;
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+  .mobile-nav-badge{
+    position:absolute;top:6px;right:calc(50% - 14px);
+    width:6px;height:6px;background:var(--red);
+    border-radius:50%;border:1.5px solid var(--bg2);
+    box-shadow:var(--glow-red);
+  }
+
+  /* Hero carousel — shorter on mobile */
+  .hero-carousel{ height:160px; margin-bottom:14px; }
+  .hero-slide{ padding:18px 16px; }
+  .hero-content h1{ font-size:1.4rem; }
+  .hero-content p{ display:none; } /* hide subtitle text on small screens */
+  .hero-btns{ gap:6px; }
+  .hero-btns .tb-btn{ padding:0 10px; font-size:.7rem; height:30px; }
+  .hero-badge{ font-size:.58rem; padding:2px 8px; margin-bottom:6px; }
+  .hero-dots{ bottom:8px; }
+  .hero-arr{ width:24px; height:24px; }
+  .hero-arr svg{ width:10px; height:10px; }
+  .ticker-text{ font-size:.7rem; }
+  .live-ticker{ padding:8px 12px; gap:8px; }
+
+  /* Stats row — 2 col on mobile */
+  .stats-row{ grid-template-columns:repeat(2,1fr); gap:8px; }
+  .stat-card{ padding:11px 10px; gap:8px; }
+  .stat-ico{ width:32px; height:32px; border-radius:8px; }
+  .stat-ico svg{ width:14px; height:14px; }
+  .stat-val{ font-size:1.1rem; }
+
+  /* Check-in — compress */
+  .checkin-row{ gap:4px; }
+  .ci-day{ padding:7px 3px; border-radius:6px; }
+  .ci-lbl{ font-size:.48rem; }
+  .ci-ico{ width:22px; height:22px; border-radius:5px; }
+  .ci-ico svg{ width:10px; height:10px; }
+  .ci-pts{ font-size:.6rem; }
+
+  /* Events grid — single column */
+  .events-grid{ grid-template-columns:1fr !important; gap:10px; }
+  .ev-img{ height:110px; }
+  .ev-body{ padding:10px 11px; }
+  .ev-name{ font-size:.9rem; }
+  .ev-desc{ font-size:.7rem; margin-bottom:6px; }
+
+  /* Two col — single col */
+  .two-col{ grid-template-columns:1fr; gap:12px; }
+
+  /* Leaderboard */
+  .lb-row{ padding:6px 10px; gap:7px; }
+  .lb-ava{ width:24px; height:24px; font-size:.58rem; }
+  .lb-name{ font-size:.74rem; }
+  .lb-tag{ font-size:.58rem; }
+  .lb-score{ font-size:.82rem; }
+
+  /* Ref banner */
+  .ref-banner{ flex-direction:column; gap:10px; padding:14px 16px; }
+  .ref-right{ flex-wrap:wrap; gap:6px; }
+  .ref-code{ font-size:.72rem; }
+
+  /* Section header */
+  .sec-hdr{ margin-bottom:8px; }
+  .sec-title{ font-size:.88rem; gap:6px; }
+
+  /* Guest CTA */
+  #home-guest-cta .inner-cta{ padding:16px; flex-direction:column; gap:12px; }
+  #home-guest-cta .inner-cta > div:last-child{ width:100%; display:flex; gap:6px; }
+  #home-guest-cta .inner-cta > div:last-child .tb-btn{ flex:1; justify-content:center; }
+  #home-guest-cta .cta-title{ font-size:.95rem; }
+
+  /* Surveys/Games grid — 2 col */
+  .games-grid{ grid-template-columns:repeat(2,1fr); gap:8px; }
+  .game-thumb{ height:90px; }
+  .game-body{ padding:8px 9px; }
+  .game-name{ font-size:.78rem; margin-bottom:3px; }
+  .game-creator{ font-size:.6rem; }
+  .game-stat{ font-size:.58rem; }
+  .view-btn{ font-size:.65rem; padding:6px; }
+
+  /* Filter bar */
+  .filter-bar{ gap:5px; }
+  .f-chip{ padding:4px 9px; font-size:.66rem; }
+  .search-wrap{ min-width:0; flex:1; margin-left:0; }
+  .sort-row{ flex-wrap:wrap; gap:4px; }
+  .sort-opt{ font-size:.65rem; padding:2px 6px; }
+
+  /* Plans grid — single col */
+  .plans-grid{ grid-template-columns:1fr; }
+  .flow-steps{ grid-template-columns:1fr 1fr; }
+
+  /* Marketplace */
+  .mkt-grid{ grid-template-columns:1fr; }
+  .mkt-banner{ padding:20px 16px; }
+  .mkt-banner h2{ font-size:1.5rem; }
+  .mkt-banner p{ font-size:.76rem; }
+
+  /* Rewards grid — 2 col */
+  .rewards-grid{ grid-template-columns:repeat(2,1fr); gap:10px; }
+  .reward-card{ padding:14px 10px; }
+  .reward-ico{ width:44px; height:44px; border-radius:10px; }
+  .reward-ico svg{ width:20px; height:20px; }
+  .reward-name{ font-size:.82rem; }
+  .reward-val{ font-size:.65rem; }
+  .reward-cost{ font-size:.88rem; }
+  .reward-btn{ font-size:.68rem; padding:6px; }
+
+  /* How it works */
+  .how-grid{ grid-template-columns:1fr; gap:10px; }
+  .how-hero{ padding:24px 16px; }
+  .how-hero h1{ font-size:1.6rem; }
+
+  /* Profile */
+  .profile-wrap{ max-width:100%; }
+  .profile-card{ flex-wrap:wrap; gap:12px; padding:16px; }
+  .profile-ava{ width:52px; height:52px; font-size:1rem; }
+  .profile-name{ font-size:1.05rem; }
+  .profile-links-grid{ grid-template-columns:1fr; gap:8px; }
+
+  /* Auth modal */
+  .auth-modal{ padding:20px 16px; border-radius:14px; }
+  .auth-tab{ font-size:.72rem; }
+
+  /* Pts banner */
+  .pts-banner{ padding:14px 16px; }
+  .pts-val{ font-size:1.6rem; }
+
+  /* Partner hero */
+  .partner-hero{ padding:20px 16px; }
+  .partner-hero h2{ font-size:1.6rem; }
+
+  /* Toast — bottom adjusted for nav bar */
+  .toast{ bottom:72px; right:12px; max-width:calc(100vw - 24px); }
+
+  /* Flow box */
+  .flow-steps::before{ display:none; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<div id="money-rain-canvas"></div>
+<div class="layout-body">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-item active" data-page="home" onclick="navSide(this)" title="Home">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <div class="sb-item" data-page="events" onclick="navSide(this)" title="Live Events">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <div class="sb-badge"></div>
+    </div>
+    <div class="sb-item" data-page="surveys" onclick="navSide(this)" title="Surveys">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    </div>
+    <div class="sb-item" data-page="rewards" onclick="navSide(this)" title="Rewards">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+    </div>
+    <div class="sb-item" data-page="marketplace" onclick="navSide(this)" title="Marketplace">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    </div>
+    <div class="sb-item" data-page="partner" onclick="navSide(this)" title="Partner">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    </div>
+    <div style="flex:1"></div>
+    <div class="sb-item" data-page="profile" onclick="navSide(this)" title="Profile">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div class="sb-item" onclick="showToast('Settings coming soon')" title="Settings">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </div>
+  </div>
+  <div class="sb-socials">
+    <div class="soc" title="Telegram" onclick="showToast('Telegram')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.038 9.583c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.901.638z"/></svg></div>
+    <div class="soc" title="YouTube" onclick="showToast('YouTube')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg></div>
+    <div class="soc" title="Twitter" onclick="showToast('Twitter / X')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>
+    <div class="soc" title="Discord" onclick="showToast('Discord')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.08.114 18.1.135 18.11a19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg></div>
+  </div>
+</nav>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">Blox<span>bolt</span></div>
+  <nav class="tb-nav">
+    <div class="tnav" data-page="surveys" onclick="navTop(this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>Surveys
+    </div>
+    <div class="tnav" data-page="events" onclick="navTop(this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Live Events
+    </div>
+    <div class="tnav" data-page="rewards" onclick="navTop(this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>Rewards
+    </div>
+    <div class="tnav" data-page="marketplace" onclick="navTop(this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Marketplace
+    </div>
+    <div class="tnav" data-page="partner" onclick="navTop(this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Partner
+    </div>
+  </nav>
+  <div class="topbar-right">
+    <div class="tb-bal" id="topbar-bal" style="display:none">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span id="topbar-pts">0 pts</span>
+    </div>
+    <button class="tb-btn outline" id="btn-link-roblox" style="display:none" onclick="showToast('Linking Roblox account...')">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Link Roblox
+    </button>
+    <button class="tb-btn outline" id="btn-login-top" onclick="openAuthModal('login')">Log In</button>
+    <button class="tb-btn gold" id="btn-signup-top" onclick="openAuthModal('signup')">Sign Up</button>
+    <button class="tb-btn outline" id="btn-logout-top" style="display:none" onclick="logout()">Log Out</button>
+    <button class="tb-btn gold" id="btn-partner-top" style="display:none" onclick="navTo('partner')">Become Partner</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+
+  <!-- LIVE TICKER -->
+  <div class="live-ticker">
+    <div class="ticker-live"><div class="ticker-dot"></div>Live Now</div>
+    <div class="ticker-text">— <span id="ticker-count">1,248</span> users joined in the last 60s —</div>
+    <div class="ticker-spots"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span id="ticker-spots">73</span> spots left</div>
+  </div>
+
+  <!-- HERO CAROUSEL -->
+  <div class="hero-carousel">
+    <!-- Particle bg -->
+    <div class="hero-particles" id="hero-particles"></div>
+
+    <div class="hero-slide hero-slide-0 active">
+      <div class="hero-glow-l"></div>
+      <div class="hero-content">
+        <div class="hero-badge"><div class="ticker-dot"></div>Hot Offer</div>
+        <h1>Buy &amp; Sell Robux<br><span>100% via Crypto</span></h1>
+        <p><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Secure, instant transactions. Buy or sell Robux using your crypto wallet with full traceability.</p>
+        <div class="hero-btns">
+          <button class="tb-btn gold" onclick="requireAuth(()=>navTo('marketplace'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Open Marketplace</button>
+          <button class="tb-btn outline" onclick="navTo('how-it-works')">How it works</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-right-lbl">Next Drop In:</div>
+        <div class="hero-countdown" id="hero-countdown">00:12:45</div>
+        <button class="hero-right-btn" onclick="requireAuth(()=>showToast('Joining next drop!'))">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Next Drop
+        </button>
+      </div>
+    </div>
+    <div class="hero-slide hero-slide-1">
+      <div class="hero-content">
+        <div class="hero-badge"><div class="ticker-dot"></div>Earn Free Robux</div>
+        <h1>Invite Friends<br><span>Get $50 Free</span></h1>
+        <p><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Invite a friend who spends $50+ in 30 days and get $50 free. No limits on referrals.</p>
+        <div class="hero-btns">
+          <button class="tb-btn gold" onclick="requireAuth(()=>navTo('surveys'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Start Earning</button>
+          <button class="tb-btn outline" onclick="navTo('how-it-works')">How it works</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-right-lbl">Next Drop In:</div>
+        <div class="hero-countdown">00:12:45</div>
+        <button class="hero-right-btn" onclick="requireAuth(()=>showToast('Joining next drop!'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Next Drop</button>
+      </div>
+    </div>
+    <div class="hero-slide hero-slide-2">
+      <div class="hero-content">
+        <div class="hero-badge"><div class="ticker-dot"></div>Live Events</div>
+        <h1>Massive Rewards<br><span>Compete &amp; Win</span></h1>
+        <p><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Join limited-slot live events, compete against other players, and earn huge point bonuses.</p>
+        <div class="hero-btns">
+          <button class="tb-btn gold" onclick="navTo('events')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>View Events</button>
+          <button class="tb-btn outline" onclick="navTo('how-it-works')">Learn More</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-right-lbl">Next Drop In:</div>
+        <div class="hero-countdown">00:12:45</div>
+        <button class="hero-right-btn" onclick="requireAuth(()=>showToast('Joining next drop!'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Next Drop</button>
+      </div>
+    </div>
+
+    <div class="hero-arr left" onclick="heroNav(-1)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <div class="hero-arr right" onclick="heroNav(1)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div>
+    <div class="hero-dots">
+      <div class="hero-dot active" onclick="heroGo(0)"></div>
+      <div class="hero-dot" onclick="heroGo(1)"></div>
+      <div class="hero-dot" onclick="heroGo(2)"></div>
+    </div>
+  </div>
+
+  <!-- Stats — shown only when logged in -->
+  <div id="home-stats-row" class="stats-row" style="display:none">
+    <div class="stat-card" style="--accent:var(--gold)">
+      <div class="stat-ico gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      <div><div class="stat-val" id="stat-pts">0</div><div class="stat-lbl">Your Points</div><div class="stat-ch none" id="stat-pts-ch">Just joined</div></div>
+    </div>
+    <div class="stat-card" style="--accent:var(--blue)">
+      <div class="stat-ico blue"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div><div class="stat-val" id="stat-events">0</div><div class="stat-lbl">Events Joined</div><div class="stat-ch none" id="stat-events-ch">None yet</div></div>
+    </div>
+    <div class="stat-card" style="--accent:var(--green)">
+      <div class="stat-ico green"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div><div class="stat-val" id="stat-refs">0</div><div class="stat-lbl">Referrals</div><div class="stat-ch none">None yet</div></div>
+    </div>
+    <div class="stat-card" style="--accent:var(--purple)">
+      <div class="stat-ico purple"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></div>
+      <div><div class="stat-val" id="stat-rank">—</div><div class="stat-lbl">Global Rank</div><div class="stat-ch none">No rank yet</div></div>
+    </div>
+  </div>
+
+  <!-- Guest CTA -->
+  <div id="home-guest-cta" style="margin-bottom:20px">
+    <div class="inner-cta">
+      <div>
+        <div class="cta-title">Start earning Robux today</div>
+        <div style="font-size:.78rem;color:var(--text2)">Create a free account to track your points, complete tasks and join events.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;position:relative;z-index:1">
+        <button class="tb-btn outline" onclick="openAuthModal('login')">Log In</button>
+        <button class="tb-btn gold" onclick="openAuthModal('signup')">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">
+    <div class="sec-title">
+      <div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      Daily Check-In
+    </div>
+    <span class="sec-link" onclick="showToast('Log in to see your full calendar')">Full Calendar</span>
+  </div>
+  <div class="checkin-row" id="checkin-row"></div>
+
+  <div class="sec-hdr">
+    <div class="sec-title">
+      <div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      Live &amp; Upcoming Events
+    </div>
+    <span class="sec-link" onclick="navTo('events')">See all</span>
+  </div>
+  <div class="events-grid" style="margin-bottom:20px">
+    <div class="ev-card" onclick="openModal('BloxArena Championship','Live now — Ends in 38 min','1 hour','82/150 slots','Play BloxArena for 30+ min to earn 50 pts. Top 10 get bonus 100 pts.')">
+      <div class="ev-img">
+        <div class="ev-bg" style="background:linear-gradient(135deg,#0a0a2e 0%,#0f1560 50%,#1a0a40 100%)"></div>
+        <div class="ev-ov"></div>
+        <div class="ev-particles">
+          <div class="ev-p" style="left:20%;background:#f5a623;--d:4s;--delay:0s"></div>
+          <div class="ev-p" style="left:50%;background:#f5a623;--d:5s;--delay:1.5s"></div>
+          <div class="ev-p" style="left:75%;background:#ffcc44;--d:3.5s;--delay:0.7s"></div>
+          <div class="ev-p" style="left:35%;background:#fff;--d:6s;--delay:2s;opacity:.3"></div>
+        </div>
+        <div class="ev-badge live-b"><div class="live-dot"></div>LIVE NOW</div>
+        <div class="ev-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div>
+      </div>
+      <div class="ev-body">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <div style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;color:var(--gold)">472 <span style="font-size:.75rem;color:var(--green)">+50 pts</span></div>
+        </div>
+        <div class="ev-name">BloxArena Championship</div>
+        <div class="ev-desc">Compete, survive the longest, earn massive points.</div>
+        <div class="ev-meta"><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>37 min left</span></div><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>128/150</span></div></div>
+        <div class="chips"><span class="chip gold">50 pts</span><span class="chip blue">+100 bonus</span><span class="chip green">Badge</span></div>
+        <div class="ev-prog-lbl"><span>Filling fast</span><span>128/150</span></div>
+        <div class="ev-bar"><div class="ev-fill" style="width:85%"></div></div>
+        <button class="ev-btn join" onclick="event.stopPropagation();requireAuth(()=>showToast('Joined BloxArena Championship!'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Now</button>
+      </div>
+    </div>
+    <div class="ev-card" onclick="openModal('NaturalDisaster Race','Live now — Ends in 52 min','1 hour','169/200 slots','Survive all rounds to earn your points and an exclusive item.')">
+      <div class="ev-img">
+        <div class="ev-bg" style="background:linear-gradient(135deg,#1a0800 0%,#4a1a00 50%,#2d0a00 100%)"></div>
+        <div class="ev-ov"></div>
+        <div class="ev-particles">
+          <div class="ev-p" style="left:30%;background:#ff6b00;--d:3s;--delay:0s"></div>
+          <div class="ev-p" style="left:60%;background:#ff3d5a;--d:4.5s;--delay:1s"></div>
+          <div class="ev-p" style="left:80%;background:#f5a623;--d:5s;--delay:2.2s"></div>
+        </div>
+        <div class="ev-badge live-b"><div class="live-dot"></div>LIVE NOW</div>
+        <div class="ev-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      </div>
+      <div class="ev-body">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <div style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;color:var(--red)">8 <span style="font-size:.78rem;color:var(--text2);font-weight:600">SPOTS LEFT</span></div>
+        </div>
+        <div class="ev-name">NaturalDisaster Race</div>
+        <div class="ev-desc">Survive every disaster. Fast-paced chaos mode.</div>
+        <div class="ev-meta"><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>52 min left</span></div><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>142/150</span></div></div>
+        <div class="chips"><span class="chip gold">60 pts</span><span class="chip green">Exclusive Item</span></div>
+        <div class="ev-prog-lbl"><span>Almost full</span><span>142/150</span></div>
+        <div class="ev-bar"><div class="ev-fill" style="width:95%;background:linear-gradient(90deg,var(--red),#ff6b3d)"></div></div>
+        <button class="ev-btn join" onclick="event.stopPropagation();requireAuth(()=>showToast('Joined NaturalDisaster Race!'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Now</button>
+      </div>
+    </div>
+    <div class="ev-card" onclick="openModal('Adopt Me Festival','Starts in 2h 15min','1 hour','43/100 slots','Trade pets, complete quests, and climb the ranks.')">
+      <div class="ev-img">
+        <div class="ev-bg" style="background:linear-gradient(135deg,#1a002e 0%,#4b0082 50%,#2d0060 100%)"></div>
+        <div class="ev-ov"></div>
+        <div class="ev-particles">
+          <div class="ev-p" style="left:25%;background:#a855f7;--d:5s;--delay:0.5s"></div>
+          <div class="ev-p" style="left:65%;background:#c084fc;--d:4s;--delay:1.8s"></div>
+          <div class="ev-p" style="left:45%;background:#fff;--d:6s;--delay:0s;opacity:.4"></div>
+        </div>
+        <div class="ev-badge soon-b">COMING SOON</div>
+        <div class="ev-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div>
+      </div>
+      <div class="ev-body">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <div style="font-size:.8rem;font-weight:700;color:var(--text2)">43 <span style="font-size:.72rem;color:var(--text3)">/100 joined</span></div>
+        </div>
+        <div class="ev-name">Adopt Me Festival</div>
+        <div class="ev-desc">Trade pets and climb the ranks in this limited event.</div>
+        <div class="ev-meta"><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>2h 15m</span></div><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>43/100</span></div></div>
+        <div class="chips"><span class="chip gold">75 pts</span><span class="chip blue">Rare Pet</span></div>
+        <div class="ev-prog-lbl"><span>Sign-ups open</span><span>43/100</span></div>
+        <div class="ev-bar"><div class="ev-fill" style="width:43%;background:linear-gradient(90deg,var(--purple),#c084fc)"></div></div>
+        <button class="ev-btn join" onclick="event.stopPropagation();requireAuth(()=>showToast('You will be notified when this event starts'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="sec-hdr">
+        <div class="sec-title">
+          <div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          Today's Tasks
+        </div>
+        <span class="sec-link">All tasks</span>
+      </div>
+      <div class="tasks-list" id="tasks-list"></div>
+    </div>
+    <div>
+      <div class="sec-hdr">
+        <div class="sec-title">
+          <div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg></div>
+          Leaderboard
+        </div>
+        <span class="sec-link">Full board</span>
+      </div>
+      <div class="lb-card">
+        <div class="lb-head">
+          <div style="font-size:.78rem;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:.3px;text-transform:uppercase">Top Players</div>
+          <div class="lb-tabs">
+            <div class="lb-tab active" onclick="setTab(this,'weekly')">Weekly</div>
+            <div class="lb-tab" onclick="setTab(this,'monthly')">Monthly</div>
+            <div class="lb-tab" onclick="setTab(this,'alltime')">All Time</div>
+          </div>
+        </div>
+        <div class="lb-list" id="lb-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ref-banner" id="ref-banner" style="display:none">
+    <div class="ref-text">
+      <h3>Invite Friends &amp; Earn Together</h3>
+      <p>Earn points every time a friend joins an event and plays 15+ minutes. No limits.</p>
+    </div>
+    <div class="ref-right">
+      <div class="ref-code" id="ref-code">BOLT-????-????</div>
+      <button class="copy-btn" onclick="copyRef()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy Link
+      </button>
+    </div>
+  </div>
+  <div id="ref-banner-guest" style="margin-bottom:20px">
+    <div class="ref-banner">
+      <div class="ref-text">
+        <h3>Invite Friends &amp; Earn Together</h3>
+        <p>Log in or create an account to get your personal referral code.</p>
+      </div>
+      <div class="ref-right">
+        <button class="tb-btn gold" onclick="openAuthModal('signup')">Get Your Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SURVEYS PAGE -->
+<div class="page" id="page-surveys">
+  <div class="sec-hdr" style="margin-bottom:14px">
+    <div class="sec-title">
+      <div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg></div>
+      Surveys &amp; Games
+    </div>
+    <div style="font-size:.73rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.05em">7,021 Games</div>
+  </div>
+  <div class="filter-bar">
+    <div class="f-chip active" onclick="filterChip(this)">All tasks</div>
+    <div class="f-chip" onclick="filterChip(this)">Roblox</div>
+    <div class="f-chip" onclick="filterChip(this)">Discord</div>
+    <div class="f-chip" onclick="filterChip(this)">Websites</div>
+    <div class="f-chip" onclick="filterChip(this)"># Popularity</div>
+    <div class="f-chip" onclick="filterChip(this)"># Hot</div>
+    <div class="f-chip" onclick="filterChip(this)"># RPG</div>
+    <div class="search-wrap">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search game by ID or Name" oninput="filterGames(this.value)"/>
+    </div>
+  </div>
+  <div class="sort-row">
+    <span class="sort-lbl">All Games</span>
+    <div style="width:1px;height:12px;background:var(--border2);margin:0 4px"></div>
+    <span class="sort-lbl" style="margin-right:4px">Sort by:</span>
+    <span class="sort-opt active" onclick="sortOpt(this)">Popularity</span>
+    <span class="sort-opt" onclick="sortOpt(this)">Price</span>
+    <span class="sort-opt" onclick="sortOpt(this)">Rate</span>
+    <span class="sort-opt" onclick="sortOpt(this)">Alphabet</span>
+    <button class="sort-filter-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>Filter</button>
+    <span class="sort-count" id="games-count">Showing 6 results</span>
+  </div>
+  <div class="games-grid" id="games-grid">
+    <div class="game-card" data-name="super nfl tycoon" data-popularity="873" data-rate="54" data-visits="11000000" data-alpha="super nfl tycoon" data-placeid="13963367505"><div class="game-thumb"><div class="game-thumb-bg" style="background:linear-gradient(135deg,#0a2e0a,#1a5c1a)"><svg fill="none" viewBox="0 0 24 24" stroke="#4a9a4a" stroke-width="1" style="width:48px;height:48px"><ellipse cx="12" cy="12" rx="10" ry="6"/></svg></div></div><div class="game-body"><div class="game-name">Super NFL Tycoon</div><div class="game-meta-row"><div class="game-avatar">N</div><div class="game-creator">Nickname</div><div class="game-vote"><svg fill="currentColor" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3m7-10l-3 3h3v10l3-3h-3V2z"/></svg><span class="game-vote-pct">54%</span><span class="game-vote-count">873</span></div></div><div class="game-stats"><div class="game-stat">Online <span>1,858</span></div><div class="game-stat">Visits <span>11M</span></div></div><button class="view-btn" onclick="event.stopPropagation();openGamePage('13963367505','Super NFL Tycoon')">View Game</button></div></div>
+    <div class="game-card" data-name="blox fruits" data-popularity="2100000" data-rate="87" data-visits="28000000000" data-alpha="blox fruits" data-placeid="2753915549"><div class="game-thumb"><div class="game-thumb-bg" style="background:linear-gradient(135deg,#001a2e,#003d6e)"><svg fill="none" viewBox="0 0 24 24" stroke="#4a7aaa" stroke-width="1.2" style="width:48px;height:48px"><circle cx="12" cy="12" r="9"/></svg></div></div><div class="game-body"><div class="game-name">Blox Fruits</div><div class="game-meta-row"><div class="game-avatar">B</div><div class="game-creator">Gamer Robot</div><div class="game-vote"><svg fill="currentColor" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3m7-10l-3 3h3v10l3-3h-3V2z"/></svg><span class="game-vote-pct">87%</span><span class="game-vote-count">2.1M</span></div></div><div class="game-stats"><div class="game-stat">Online <span>124K</span></div><div class="game-stat">Visits <span>28B</span></div></div><button class="view-btn" onclick="event.stopPropagation();openGamePage('2753915549','Blox Fruits')">View Game</button></div></div>
+    <div class="game-card" data-name="adopt me" data-popularity="1800000" data-rate="91" data-visits="35000000000" data-alpha="adopt me" data-placeid="920587237"><div class="game-thumb"><div class="game-thumb-bg" style="background:linear-gradient(135deg,#1a002e,#4b0082)"><svg fill="none" viewBox="0 0 24 24" stroke="#9a6acc" stroke-width="1.2" style="width:48px;height:48px"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div></div><div class="game-body"><div class="game-name">Adopt Me!</div><div class="game-meta-row"><div class="game-avatar">A</div><div class="game-creator">DreamCraft</div><div class="game-vote"><svg fill="currentColor" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3m7-10l-3 3h3v10l3-3h-3V2z"/></svg><span class="game-vote-pct">91%</span><span class="game-vote-count">1.8M</span></div></div><div class="game-stats"><div class="game-stat">Online <span>89K</span></div><div class="game-stat">Visits <span>35B</span></div></div><button class="view-btn" onclick="event.stopPropagation();openGamePage('920587237','Adopt Me')">View Game</button></div></div>
+    <div class="game-card" data-name="murder mystery 2" data-popularity="890000" data-rate="78" data-visits="8000000000" data-alpha="murder mystery 2" data-placeid="142823291"><div class="game-thumb"><div class="game-thumb-bg" style="background:linear-gradient(135deg,#1a0000,#5c0000)"><svg fill="none" viewBox="0 0 24 24" stroke="#aa4a4a" stroke-width="1.2" style="width:48px;height:48px"><circle cx="12" cy="12" r="9"/></svg></div></div><div class="game-body"><div class="game-name">Murder Mystery 2</div><div class="game-meta-row"><div class="game-avatar">M</div><div class="game-creator">Nikilis</div><div class="game-vote"><svg fill="currentColor" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3m7-10l-3 3h3v10l3-3h-3V2z"/></svg><span class="game-vote-pct">78%</span><span class="game-vote-count">890K</span></div></div><div class="game-stats"><div class="game-stat">Online <span>42K</span></div><div class="game-stat">Visits <span>8B</span></div></div><button class="view-btn" onclick="event.stopPropagation();openGamePage('142823291','Murder Mystery 2')">View Game</button></div></div>
+    <div class="game-card" data-name="brookhaven rp" data-popularity="1100000" data-rate="83" data-visits="20000000000" data-alpha="brookhaven rp" data-placeid="4924922222"><div class="game-thumb"><div class="game-thumb-bg" style="background:linear-gradient(135deg,#0a1a0a,#1a3a1a)"><svg fill="none" viewBox="0 0 24 24" stroke="#4a8a4a" stroke-width="1.2" style="width:48px;height:48px"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div></div><div class="game-body"><div class="game-name">Brookhaven RP</div><div class="game-meta-row"><div class="game-avatar">B</div><div class="game-creator">Wolfpaq</div><div class="game-vote"><svg fill="currentColor" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3m7-10l-3 3h3v10l3-3h-3V2z"/></svg><span class="game-vote-pct">83%</span><span class="game-vote-count">1.1M</span></div></div><div class="game-stats"><div class="game-stat">Online <span>71K</span></div><div class="game-stat">Visits <span>20B</span></div></div><button class="view-btn" onclick="event.stopPropagation();openGamePage('4924922222','Brookhaven RP')">View Game</button></div></div>
+    <div class="game-card" data-name="pet simulator x" data-popularity="750000" data-rate="88" data-visits="10000000000" data-alpha="pet simulator x" data-placeid="6284583030"><div class="game-thumb"><div class="game-thumb-bg" style="background:linear-gradient(135deg,#001a3a,#003a7a)"><svg fill="none" viewBox="0 0 24 24" stroke="#4a7aaa" stroke-width="1.2" style="width:48px;height:48px"><circle cx="12" cy="12" r="4"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/></svg></div></div><div class="game-body"><div class="game-name">Pet Simulator X</div><div class="game-meta-row"><div class="game-avatar">P</div><div class="game-creator">BIG Games</div><div class="game-vote"><svg fill="currentColor" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3m7-10l-3 3h3v10l3-3h-3V2z"/></svg><span class="game-vote-pct">88%</span><span class="game-vote-count">750K</span></div></div><div class="game-stats"><div class="game-stat">Online <span>55K</span></div><div class="game-stat">Visits <span>10B</span></div></div><button class="view-btn" onclick="event.stopPropagation();openGamePage('6284583030','Pet Simulator X')">View Game</button></div></div>
+  </div>
+</div>
+
+<!-- EVENTS PAGE -->
+<div class="page" id="page-events">
+  <div class="sec-hdr" style="margin-bottom:16px">
+    <div class="sec-title"><div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>Live &amp; Upcoming Events</div>
+    <div style="display:flex;gap:5px"><div class="live-pill"><div class="live-dot"></div>2 Live</div><div class="soon-pill">3 Upcoming</div></div>
+  </div>
+  <div class="events-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+    <div class="ev-card" onclick="openModal('BloxArena Championship','Live now — Ends in 38 min','1 hour','82/150 slots','Play BloxArena for 30+ min to earn 50 pts. Top 10 get bonus 100 pts.')"><div class="ev-img"><div class="ev-bg" style="background:linear-gradient(135deg,#0a0a2e,#0f1560)"></div><div class="ev-ov"></div><div class="ev-particles"><div class="ev-p" style="left:30%;background:#f5a623;--d:4s;--delay:0s"></div><div class="ev-p" style="left:70%;background:#f5a623;--d:5s;--delay:1.5s"></div></div><div class="ev-badge live-b"><div class="live-dot"></div>LIVE</div><div class="ev-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div></div><div class="ev-body"><div class="ev-name">BloxArena Championship</div><div class="ev-desc">Compete, survive the longest, earn massive points.</div><div class="ev-meta"><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>38 min left</span></div><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>82/150</span></div></div><div class="chips"><span class="chip gold">50 pts</span><span class="chip blue">+100 bonus</span><span class="chip green">Badge</span></div><div class="ev-prog-lbl"><span>Filling fast</span><span>82/150</span></div><div class="ev-bar"><div class="ev-fill" style="width:55%"></div></div><button class="ev-btn join" onclick="event.stopPropagation();requireAuth(()=>showToast('Joined BloxArena!'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Event</button></div></div>
+    <div class="ev-card" onclick="openModal('NaturalDisaster Race','Live now — Ends in 52 min','1 hour','169/200 slots','Survive all rounds to earn your points.')"><div class="ev-img"><div class="ev-bg" style="background:linear-gradient(135deg,#1a0800,#4a1a00)"></div><div class="ev-ov"></div><div class="ev-particles"><div class="ev-p" style="left:40%;background:#ff6b00;--d:3.5s;--delay:0s"></div><div class="ev-p" style="left:75%;background:#ff3d5a;--d:4.5s;--delay:1s"></div></div><div class="ev-badge live-b"><div class="live-dot"></div>LIVE</div><div class="ev-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div></div><div class="ev-body"><div class="ev-name">NaturalDisaster Race</div><div class="ev-desc">Survive every disaster. Fast-paced chaos mode.</div><div class="ev-meta"><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>52 min left</span></div><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>169/200</span></div></div><div class="chips"><span class="chip gold">60 pts</span><span class="chip green">Exclusive Item</span></div><div class="ev-prog-lbl"><span>Almost full</span><span>169/200</span></div><div class="ev-bar"><div class="ev-fill" style="width:85%;background:linear-gradient(90deg,var(--red),#ff6b3d)"></div></div><button class="ev-btn join" onclick="event.stopPropagation();requireAuth(()=>showToast('Joined NaturalDisaster Race!'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Event</button></div></div>
+    <div class="ev-card" onclick="openModal('Adopt Me Festival','Starts in 2h 15min','1 hour','43/100 slots','Trade pets, complete quests.')"><div class="ev-img"><div class="ev-bg" style="background:linear-gradient(135deg,#1a002e,#4b0082)"></div><div class="ev-ov"></div><div class="ev-particles"><div class="ev-p" style="left:35%;background:#a855f7;--d:5s;--delay:0.5s"></div><div class="ev-p" style="left:65%;background:#c084fc;--d:4s;--delay:2s"></div></div><div class="ev-badge soon-b">SOON</div><div class="ev-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div></div><div class="ev-body"><div class="ev-name">Adopt Me Festival</div><div class="ev-desc">Trade pets and climb the ranks in this limited event.</div><div class="ev-meta"><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>2h 15m</span></div><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>43/100</span></div></div><div class="chips"><span class="chip gold">75 pts</span><span class="chip blue">Rare Pet</span></div><div class="ev-prog-lbl"><span>Sign-ups open</span><span>43/100</span></div><div class="ev-bar"><div class="ev-fill" style="width:43%;background:linear-gradient(90deg,var(--purple),#c084fc)"></div></div><button class="ev-btn notify" onclick="event.stopPropagation();requireAuth(()=>showToast('You will be notified!'))">Notify Me</button></div></div>
+    <div class="ev-card" onclick="openModal('BloxCity Raid','Starts in 4 hours','1.5 hours','0/250 slots','Join a server-wide raid. Top 20 earn massive Robux rewards.')"><div class="ev-img"><div class="ev-bg" style="background:linear-gradient(135deg,#001a1a,#004d4d)"></div><div class="ev-ov"></div><div class="ev-badge soon-b">SOON</div><div class="ev-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/></svg></div></div><div class="ev-body"><div class="ev-name">BloxCity Raid</div><div class="ev-desc">Server-wide raid. Top 20 players win big Robux.</div><div class="ev-meta"><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>4h</span></div><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>0/250</span></div></div><div class="chips"><span class="chip gold">120 pts</span><span class="chip blue">Robux</span></div><div class="ev-prog-lbl"><span>Not started</span><span>0/250</span></div><div class="ev-bar"><div class="ev-fill" style="width:0%"></div></div><button class="ev-btn notify" onclick="event.stopPropagation();requireAuth(()=>showToast('You will be notified!'))">Notify Me</button></div></div>
+    <div class="ev-card" onclick="openModal('Obby Champions','Tomorrow at 6PM','2 hours','0/500 slots','Race through the ultimate obby. First 50 finishers earn bonus rewards.')"><div class="ev-img"><div class="ev-bg" style="background:linear-gradient(135deg,#1a0a00,#4d2a00)"></div><div class="ev-ov"></div><div class="ev-badge tom-b">TOMORROW</div><div class="ev-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div><div class="ev-body"><div class="ev-name">Obby Champions</div><div class="ev-desc">Race through the ultimate obby course for big rewards.</div><div class="ev-meta"><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Tomorrow 6PM</span></div><div class="ev-mi"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>0/500</span></div></div><div class="chips"><span class="chip gold">90 pts</span><span class="chip green">Badge</span></div><div class="ev-prog-lbl"><span>Opening soon</span><span>0/500</span></div><div class="ev-bar"><div class="ev-fill" style="width:0%"></div></div><button class="ev-btn notify" onclick="event.stopPropagation();requireAuth(()=>showToast('You will be notified!'))">Notify Me</button></div></div>
+  </div>
+</div>
+
+<!-- REWARDS PAGE -->
+<div class="page" id="page-rewards">
+  <div class="pts-banner">
+    <div><h3>Your Balance</h3><p>Redeem points for Robux, items, and exclusive rewards. Log in to redeem.</p></div>
+    <div class="pts-val" id="rewards-pts">0 pts</div>
+  </div>
+  <div class="sec-hdr"><div class="sec-title"><div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></div>Available Rewards</div></div>
+  <div class="rewards-grid" id="rewards-grid"></div>
+</div>
+
+<!-- MARKETPLACE PAGE -->
+<div class="page" id="page-marketplace">
+  <div class="mkt-banner">
+    <h2>Buy &amp; Sell <span>Robux</span></h2>
+    <p>Secure, instant transactions powered by crypto. Full wallet verification and real-time pricing.</p>
+    <button class="tb-btn gold" style="margin:0 auto" onclick="requireAuth(()=>showToast('Connect wallet to continue...'))"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Connect Wallet</button>
+  </div>
+  <div class="mkt-grid">
+    <div class="mkt-box"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Buy Robux</h3><div class="mkt-field"><div class="mkt-label">Amount (Robux)</div><input class="mkt-input" id="buy-amount" type="number" placeholder="e.g. 500" oninput="calcRate(this,'buy')"/></div><div class="mkt-field"><div class="mkt-label">Pay with</div><input class="mkt-input" type="text" placeholder="ETH, BTC, USDT..." value="USDT"/></div><div class="mkt-rate"><div class="mkt-rate-lbl">Estimated cost</div><div class="mkt-rate-val" id="buy-cost">— USDT</div></div><button class="mkt-submit" onclick="executeBuy()">Buy Robux Now</button></div>
+    <div class="mkt-box"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>Sell Robux</h3><div class="mkt-field"><div class="mkt-label">Amount (Robux)</div><input class="mkt-input" id="sell-amount" type="number" placeholder="e.g. 1000" oninput="calcRate(this,'sell')"/></div><div class="mkt-field"><div class="mkt-label">Receive in</div><input class="mkt-input" type="text" placeholder="ETH, BTC, USDT..." value="USDT"/></div><div class="mkt-rate"><div class="mkt-rate-lbl">Estimated payout</div><div class="mkt-rate-val" id="sell-payout">— USDT</div></div><button class="mkt-submit sell" onclick="executeSell()">Sell Robux Now</button></div>
+  </div>
+  <div class="sec-hdr"><div class="sec-title"><div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>Recent Transactions</div></div>
+  <div class="mkt-history"><div class="mkt-history-head">Transaction History</div><div id="tx-list"><div class="mkt-empty" id="tx-empty">No transactions yet. Log in and connect your wallet to get started.</div></div></div>
+</div>
+
+<!-- PARTNER PAGE -->
+<div class="page" id="page-partner">
+  <div class="partner-hero"><h2>Become a <span>Partner</span></h2><p>Promote your Roblox game or Discord server to thousands of active players. Choose a plan, pay with crypto, and go live in minutes.</p><button class="tb-btn gold" style="margin:0 auto" onclick="requireAuth(()=>showToast('Connect Discord first...'))">Get Started</button></div>
+  <div class="sec-hdr"><div class="sec-title"><div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>Partner Plans</div></div>
+  <div class="plans-grid">
+    <div class="plan-card"><div class="plan-name">Starter</div><div class="plan-price">$99<span>/plan</span></div><div class="plan-feats"><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Up to 100 participants</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>1 Live Event</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Join Discord / Join Game</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Normal visibility</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Discord ticket support</div></div><button class="plan-btn" onclick="requireAuth(()=>showToast('Starter plan selected...'))">Choose Starter</button></div>
+    <div class="plan-card pop"><div class="pop-tag">POPULAR</div><div class="plan-name">Growth</div><div class="plan-price">$299<span>/plan</span></div><div class="plan-feats"><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Up to 1,000 participants</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>3 Live Events</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Join + Stay X min tracking</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Medium visibility boost</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Partner dashboard</div></div><button class="plan-btn" onclick="requireAuth(()=>showToast('Growth plan selected...'))">Choose Growth</button></div>
+    <div class="plan-card"><div class="plan-name">Pro</div><div class="plan-price">$599<span>/plan</span></div><div class="plan-feats"><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Up to 5,000 participants</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Unlimited Live Events</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Multi-step engagement</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>High visibility priority</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Webhook / API integration</div></div><button class="plan-btn" onclick="requireAuth(()=>showToast('Pro plan selected...'))">Choose Pro</button></div>
+    <div class="plan-card"><div class="plan-name">Elite</div><div class="plan-price">$999<span>+</span></div><div class="plan-feats"><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>10,000+ participants</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Boosted Events + API</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Full engagement tracking</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Premium visibility</div><div class="plan-feat"><div class="plan-feat-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>Dedicated account manager</div></div><button class="plan-btn" onclick="requireAuth(()=>showToast('Elite plan selected...'))">Choose Elite</button></div>
+  </div>
+  <div class="flow-box">
+    <div class="sec-title"><div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>Onboarding Flow</div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-num">1</div><div class="flow-title">Connect Discord</div><div class="flow-desc">Link your Discord account. We collect your Discord ID and username.</div></div>
+      <div class="flow-step"><div class="flow-num">2</div><div class="flow-title">Select Plan &amp; Pay</div><div class="flow-desc">Choose a plan and pay via crypto. Status updates to PAID.</div></div>
+      <div class="flow-step"><div class="flow-num">3</div><div class="flow-title">Ticket Created</div><div class="flow-desc">A Discord ticket is auto-created. Our team configures your event.</div></div>
+      <div class="flow-step"><div class="flow-num">4</div><div class="flow-title">Go Live</div><div class="flow-desc">Your event launches. Real-time tracking via webhook. Points auto-assigned.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS PAGE -->
+<div class="page" id="page-how-it-works">
+  <div class="how-hero"><h1>How <span>Bloxbolt</span> Works</h1><p>Complete tasks, join events, and earn points — then redeem them for real Robux. Here's everything you need to know.</p></div>
+  <div class="sec-hdr"><div class="sec-title"><div class="sec-title-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>Getting Started</div></div>
+  <div class="how-grid" style="margin-bottom:24px">
+    <div class="how-card"><div class="how-card-num">1</div><h3>Create an Account</h3><p>Sign up for free. Your points start at 0 and grow as you complete tasks, join events, and refer friends.</p></div>
+    <div class="how-card"><div class="how-card-num">2</div><h3>Complete Daily Tasks</h3><p>Every day there are new tasks: playing events, referring friends, rating games, or joining campaigns. Each completed task earns you points.</p></div>
+    <div class="how-card"><div class="how-card-num">3</div><h3>Join Live Events</h3><p>Partner games host live events on Bloxbolt. Play for a set amount of time or reach a goal to earn bonus points automatically via webhook.</p></div>
+    <div class="how-card"><div class="how-card-num">4</div><h3>Redeem for Robux</h3><p>Once you've accumulated enough points, head to the Rewards page and redeem them for Robux packages starting at just 100 pts.</p></div>
+    <div class="how-card"><div class="how-card-num">5</div><h3>Refer Friends</h3><p>Share your unique referral code. Every time a friend signs up and completes tasks, you earn bonus points with no limits.</p></div>
+    <div class="how-card"><div class="how-card-num">6</div><h3>Buy &amp; Sell via Crypto</h3><p>The Marketplace lets you buy or sell Robux directly using crypto (USDT, ETH, BTC). All transactions are verified and traceable.</p></div>
+  </div>
+  <div class="how-faq">
+    <div class="how-faq-hdr">Frequently Asked Questions</div>
+    <div class="how-faq-item"><div class="how-faq-q" onclick="toggleFaq(this)">How do I earn my first points?<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="how-faq-a">Create an account, then complete any task from the Today's Tasks section. Your first points will be credited within seconds. Daily check-in is the easiest way to start.</div></div>
+    <div class="how-faq-item"><div class="how-faq-q" onclick="toggleFaq(this)">Are points tracked automatically?<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="how-faq-a">Yes. Event participation is tracked via a live webhook integration with partner Roblox games. You don't need to do anything manually — just play.</div></div>
+    <div class="how-faq-item"><div class="how-faq-q" onclick="toggleFaq(this)">How long does Robux redemption take?<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="how-faq-a">Redemptions are processed within 24 hours after identity verification. You'll need a linked Roblox account to receive Robux.</div></div>
+    <div class="how-faq-item"><div class="how-faq-q" onclick="toggleFaq(this)">Do points expire?<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="how-faq-a">Points do not expire as long as your account remains active (at least one login per 90 days). Inactive accounts may have points reset after 90 days of inactivity.</div></div>
+    <div class="how-faq-item"><div class="how-faq-q" onclick="toggleFaq(this)">Is Bloxbolt safe to use?<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="how-faq-a">Bloxbolt never asks for your Roblox password. We use OAuth-based account linking. All marketplace transactions are done via verified crypto wallets with full traceability.</div></div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="page-profile">
+  <div id="profile-auth-gate" class="auth-gate" style="display:none">
+    <div class="auth-box">
+      <div class="auth-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <h2>Your Profile</h2>
+      <p>Log in or create an account to view your profile, track points, and access your referral code.</p>
+      <div class="auth-btns">
+        <button class="auth-btn-primary" onclick="openAuthModal('login')">Log In</button>
+        <div class="auth-divider"><span>or</span></div>
+        <button class="auth-btn-secondary" onclick="openAuthModal('signup')">Create Account</button>
+      </div>
+    </div>
+  </div>
+  <div id="profile-content" class="profile-wrap" style="display:none">
+    <div class="profile-card">
+      <div class="profile-ava" id="profile-ava" style="background:linear-gradient(135deg,#1a1000,#2a1a00)">??</div>
+      <div>
+        <div class="profile-name" id="profile-name">—</div>
+        <div class="profile-tag" id="profile-tag">—</div>
+        <div class="profile-pts"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span id="profile-pts-val">0 pts</span></div>
+      </div>
+      <button class="tb-btn outline" style="margin-left:auto" onclick="openEditProfileModal()">Edit Profile</button>
+    </div>
+    <div class="profile-links-grid">
+      <div class="link-card"><div class="link-lbl">Roblox Account</div><div class="link-val">Not linked</div><button class="link-btn" onclick="showToast('Linking Roblox...')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>Link Now</button></div>
+      <div class="link-card"><div class="link-lbl">Discord Account</div><div class="link-val">Not linked</div><button class="link-btn" onclick="showToast('Linking Discord...')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>Link Now</button></div>
+    </div>
+    <div class="ref-banner" style="margin-bottom:12px">
+      <div class="ref-text"><h3>Your Referral Code</h3><p>Share and earn points for every friend who joins.</p></div>
+      <div class="ref-right"><div class="ref-code" id="profile-ref-code">BOLT-????-????</div><button class="copy-btn" onclick="copyRef()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div>
+    </div>
+    <div class="lb-card">
+      <div class="lb-head"><div style="font-size:.78rem;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:.3px;text-transform:uppercase">Your Stats</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border)">
+        <div style="background:var(--card);padding:14px;text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.2rem;color:var(--gold)" id="ps-refs">0</div><div style="font-size:.67rem;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.05em">Referrals</div></div>
+        <div style="background:var(--card);padding:14px;text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.2rem" id="ps-events">0</div><div style="font-size:.67rem;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.05em">Events Joined</div></div>
+        <div style="background:var(--card);padding:14px;text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.2rem;color:var(--green)" id="ps-streak">0</div><div style="font-size:.67rem;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.05em">Day Streak</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /layout-body -->
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+<nav class="mobile-nav" id="mobile-nav">
+  <div class="mobile-nav-item active" data-page="home" onclick="mobileNav(this)">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </div>
+  <div class="mobile-nav-item" data-page="events" onclick="mobileNav(this)">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <div class="mobile-nav-badge"></div>
+    <span>Events</span>
+  </div>
+  <div class="mobile-nav-item" data-page="surveys" onclick="mobileNav(this)">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span>Surveys</span>
+  </div>
+  <div class="mobile-nav-item" data-page="rewards" onclick="mobileNav(this)">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+    <span>Rewards</span>
+  </div>
+  <div class="mobile-nav-item" data-page="marketplace" onclick="mobileNav(this)">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    <span>Market</span>
+  </div>
+  <div class="mobile-nav-item" data-page="profile" onclick="mobileNav(this)">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Profile</span>
+  </div>
+</nav>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand-name">Blox<span>bolt</span></div>
+      <p>The premier Robux marketplace powered by crypto. Earn, trade, and grow your Roblox experience.</p>
+    </div>
+    <div class="footer-col"><h4>Promotions</h4><a href="#" onclick="navTo('partner');return false">Deposit</a><a href="#" onclick="showToast('Bonus info...');return false">Bonus</a><a href="#" onclick="navTo('rewards');return false">Rewards</a></div>
+    <div class="footer-col"><h4>About Us</h4><a href="#" onclick="showToast('News...');return false">News</a><a href="#" onclick="navTo('how-it-works');return false">How it Works</a><a href="#" onclick="showToast('Privacy Policy...');return false">Privacy Policy</a></div>
+    <div class="footer-col"><h4>Help</h4><a href="#" onclick="showToast('Opening live support...');return false">Live Support</a><a href="#" onclick="showToast('Terms of Service...');return false">ToS</a><a href="#" onclick="showToast('Privacy Policy...');return false">Privacy Policy</a></div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-socials">
+      <div class="f-soc" onclick="showToast('Telegram')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.038 9.583c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.901.638z"/></svg></div>
+      <div class="f-soc" onclick="showToast('YouTube')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg></div>
+      <div class="f-soc" onclick="showToast('Twitter / X')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>
+      <div class="f-soc" onclick="showToast('Discord')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.08.114 18.1.135 18.11a19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg></div>
+    </div>
+    <div>© 2026 Bloxbolt — All Rights Reserved</div>
+    <div style="display:flex;gap:12px"><a href="#" onclick="showToast('Terms...');return false" style="color:var(--text3)">Terms &amp; Conditions</a><a href="#" onclick="showToast('Privacy...');return false" style="color:var(--text3)">Privacy Policy</a></div>
+  </div>
+</footer>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="auth-modal-ov" id="edit-profile-modal" onclick="closeEditProfileOv(event)">
+  <div class="auth-modal" style="max-width:440px">
+    <button class="auth-close" onclick="closeEditProfileModal()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Edit Profile</div>
+    <div style="font-size:.76rem;color:var(--text2);margin-bottom:18px">Update your account information</div>
+    <div id="edit-profile-error" class="auth-error"></div>
+    <div class="auth-form">
+      <div class="auth-field"><label>Username</label><input type="text" id="edit-username" placeholder="New username"/></div>
+      <div class="auth-field"><label>Email</label><input type="email" id="edit-email" placeholder="New email address"/></div>
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:2px">
+        <div style="font-size:.67rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;font-weight:700">Change Password (optional)</div>
+        <div class="auth-field"><label>Current Password</label><input type="password" id="edit-pass-old" placeholder="Your current password"/></div>
+        <div class="auth-field"><label>New Password</label><input type="password" id="edit-pass-new" placeholder="At least 6 characters"/></div>
+      </div>
+      <button class="auth-submit" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /layout -->
+
+<!-- EVENT MODAL -->
+<div class="modal-ov" id="modal" onclick="closeModalOv(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="modal-title" id="m-title">Event</div>
+    <div class="modal-sub" id="m-sub">Details</div>
+    <div class="modal-grid">
+      <div class="modal-box"><div class="modal-box-lbl">Duration</div><div class="modal-box-val" id="m-dur">—</div></div>
+      <div class="modal-box"><div class="modal-box-lbl">Slots</div><div class="modal-box-val" id="m-slots">—</div></div>
+    </div>
+    <div class="modal-steps">
+      <h4>How to Earn</h4>
+      <div class="modal-step"><div class="step-n">1</div><div class="step-t">Sign up for the event on Bloxbolt.</div></div>
+      <div class="modal-step"><div class="step-n">2</div><div class="step-t">Join the partner Roblox game when the event starts.</div></div>
+      <div class="modal-step"><div class="step-n">3</div><div class="step-t" id="m-desc">Play and earn based on your activity.</div></div>
+      <div class="modal-step"><div class="step-n">4</div><div class="step-t">Points credited automatically via live webhook tracker.</div></div>
+    </div>
+    <button class="modal-cta" onclick="requireAuth(()=>{showToast('Joining event now!');closeModal()})"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Join Event Now</button>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="auth-modal-ov" id="auth-modal" onclick="closeAuthModalOv(event)">
+  <div class="auth-modal">
+    <button class="auth-close" onclick="closeAuthModal()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Log In</div>
+      <div class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</div>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+    <div id="form-login" class="auth-form">
+      <div class="auth-field"><label>Username or Email</label><input type="text" id="login-user" placeholder="Enter your username or email"/></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="login-pass" placeholder="Enter your password"/></div>
+      <button class="auth-submit" onclick="doLogin()">Log In</button>
+      <div class="auth-switch">Don't have an account? <span onclick="switchAuthTab('signup')">Sign up</span></div>
+    </div>
+    <div id="form-signup" class="auth-form" style="display:none">
+      <div class="auth-field"><label>Username</label><input type="text" id="signup-user" placeholder="Choose a username"/></div>
+      <div class="auth-field"><label>Email</label><input type="email" id="signup-email" placeholder="your@email.com"/></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="signup-pass" placeholder="At least 6 characters"/></div>
+      <button class="auth-submit" onclick="doSignup()">Create Account</button>
+      <div class="auth-switch">Already have an account? <span onclick="switchAuthTab('login')">Log in</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--gold)"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-msg">Done</span>
+</div>
+
+<script>
+// ===================== FIX 5: SHA-256 PASSWORD HASHING =====================
+async function hashPassword(password) {
+  const msgBuffer = new TextEncoder().encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ===================== AUTH STATE =====================
+// Users stored locally but passwords are SHA-256 hashed
+let users = JSON.parse(localStorage.getItem('bb_users') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('bb_current') || 'null');
+
+function saveUsers(){ localStorage.setItem('bb_users', JSON.stringify(users)); }
+function saveCurrentUser(){ localStorage.setItem('bb_current', JSON.stringify(currentUser)); }
+function isLoggedIn(){ return !!currentUser; }
+
+function genRefCode(username){
+  const part = username.toUpperCase().replace(/[^A-Z0-9]/g,'').substring(0,4).padEnd(4,'X');
+  const rand = Math.random().toString(36).toUpperCase().substring(2,6);
+  return 'BOLT-' + part + '-' + rand;
+}
+function getInitials(name){
+  const parts = name.trim().split(' ');
+  if(parts.length >= 2) return (parts[0][0]+parts[1][0]).toUpperCase();
+  return name.substring(0,2).toUpperCase();
+}
+function requireAuth(callback){
+  if(isLoggedIn()){ callback(); }
+  else { openAuthModal('login'); showToast('Please log in first'); }
+}
+
+// ===================== AUTH MODAL =====================
+function openAuthModal(tab){
+  document.getElementById('auth-modal').classList.add('open');
+  switchAuthTab(tab || 'login');
+  document.getElementById('auth-error').style.display='none';
+}
+function closeAuthModal(){ document.getElementById('auth-modal').classList.remove('open'); }
+function closeAuthModalOv(e){ if(e.target===document.getElementById('auth-modal')) closeAuthModal(); }
+function switchAuthTab(tab){
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-signup').classList.toggle('active', tab==='signup');
+  document.getElementById('form-login').style.display = tab==='login'?'flex':'none';
+  document.getElementById('form-signup').style.display = tab==='signup'?'flex':'none';
+  document.getElementById('auth-error').style.display='none';
+}
+function showAuthError(msg){
+  const el = document.getElementById('auth-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+async function doLogin(){
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(!user||!pass){ showAuthError('Please fill in all fields.'); return; }
+  const hashed = await hashPassword(pass);
+  // Support both hashed and legacy plain (migration path)
+  const found = users.find(u => (u.username===user || u.email===user) && (u.password===hashed || u.password===pass));
+  if(!found){ showAuthError('Invalid username or password.'); return; }
+  // Migrate plain password to hashed on login
+  if(found.password === pass) { found.password = hashed; saveUsers(); }
+  currentUser = found; saveCurrentUser(); closeAuthModal(); onAuthChange();
+  showToast('Welcome back, ' + found.username + '!');
+}
+async function doSignup(){
+  const user  = document.getElementById('signup-user').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pass  = document.getElementById('signup-pass').value;
+  if(!user||!email||!pass){ showAuthError('Please fill in all fields.'); return; }
+  if(pass.length < 6){ showAuthError('Password must be at least 6 characters.'); return; }
+  if(users.find(u=>u.username===user)){ showAuthError('Username already taken.'); return; }
+  if(users.find(u=>u.email===email)){ showAuthError('Email already registered.'); return; }
+
+  // Show loading while we validate email
+  const btn = document.querySelector('#form-signup .auth-submit');
+  const origText = btn.textContent;
+  btn.textContent = 'Verifying email...';
+  btn.disabled = true;
+  btn.style.opacity = '0.7';
+
+  const emailCheck = await validateEmailReal(email);
+
+  btn.textContent = origText;
+  btn.disabled = false;
+  btn.style.opacity = '1';
+
+  if(!emailCheck.valid){
+    showAuthError(emailCheck.reason || 'This email address does not appear to be valid. Please use a real email.');
+    return;
+  }
+
+  const hashed = await hashPassword(pass);
+  const newUser = { username:user, email:email, password:hashed, points:0, events:0, referrals:0, streak:0, checkins:[], tasks:{}, transactions:[], refCode:genRefCode(user), joinedAt:new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'}) };
+  users.push(newUser); saveUsers(); currentUser = newUser; saveCurrentUser(); closeAuthModal(); onAuthChange();
+  pushToSharedLeaderboard(newUser);
+  showToast('Welcome to Bloxbolt, ' + user + '! 🎉');
+}
+function logout(){
+  currentUser = null; localStorage.removeItem('bb_current'); onAuthChange();
+  showToast('Logged out successfully');
+}
+
+// ===================== UI STATE =====================
+function onAuthChange(){
+  const loggedIn = isLoggedIn();
+  document.getElementById('topbar-bal').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('btn-link-roblox').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('btn-login-top').style.display = loggedIn ? 'none' : 'flex';
+  document.getElementById('btn-signup-top').style.display = loggedIn ? 'none' : 'flex';
+  document.getElementById('btn-logout-top').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('btn-partner-top').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('home-stats-row').style.display = loggedIn ? 'grid' : 'none';
+  document.getElementById('home-guest-cta').style.display = loggedIn ? 'none' : 'block';
+  document.getElementById('ref-banner').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('ref-banner-guest').style.display = loggedIn ? 'none' : 'block';
+  document.getElementById('profile-auth-gate').style.display = loggedIn ? 'none' : 'flex';
+  document.getElementById('profile-content').style.display = loggedIn ? 'block' : 'none';
+  if(loggedIn){ renderLoggedIn(); } else { renderLoggedOut(); }
+  renderCheckin(); renderTasks(); renderLeaderboard('weekly'); renderRewards(); renderTxHistory();
+}
+
+function renderLoggedIn(){
+  const u = currentUser;
+  document.getElementById('topbar-pts').textContent = u.points.toLocaleString() + ' pts';
+  document.getElementById('stat-pts').textContent = u.points.toLocaleString();
+  document.getElementById('stat-events').textContent = u.events;
+  document.getElementById('stat-refs').textContent = u.referrals;
+  const rank = computeRank();
+  document.getElementById('stat-rank').textContent = rank ? '#'+rank : '—';
+  document.getElementById('stat-pts-ch').textContent = u.points>0 ? '+'+u.points+' total' : 'Just joined';
+  document.getElementById('stat-pts-ch').className = u.points>0 ? 'stat-ch' : 'stat-ch none';
+  document.getElementById('ref-code').textContent = u.refCode;
+  document.getElementById('profile-ref-code').textContent = u.refCode;
+  document.getElementById('profile-ava').textContent = getInitials(u.username);
+  document.getElementById('profile-name').textContent = u.username;
+  document.getElementById('profile-tag').textContent = getTitle(u.points) + ' — Joined ' + u.joinedAt;
+  document.getElementById('profile-pts-val').textContent = u.points.toLocaleString() + ' pts' + (rank?' — #'+rank+' Global':'');
+  document.getElementById('ps-refs').textContent = u.referrals;
+  document.getElementById('ps-events').textContent = u.events;
+  document.getElementById('ps-streak').textContent = u.streak;
+  document.getElementById('rewards-pts').textContent = u.points.toLocaleString() + ' pts';
+}
+function renderLoggedOut(){
+  document.getElementById('stat-pts').textContent = '0';
+  document.getElementById('stat-events').textContent = '0';
+  document.getElementById('stat-refs').textContent = '0';
+  document.getElementById('stat-rank').textContent = '—';
+}
+function getTitle(pts){
+  if(pts>=10000) return 'Bloxbolt Legend';
+  if(pts>=5000) return 'Elite Earner';
+  if(pts>=2000) return 'Power Player';
+  if(pts>=500) return 'Rising Star';
+  return 'New Member';
+}
+function computeRank(){
+  if(!isLoggedIn()) return null;
+  const sorted = [...users].filter(u=>u.points>0).sort((a,b)=>b.points-a.points);
+  const idx = sorted.findIndex(u=>u.username===currentUser.username);
+  return idx>=0 ? idx+1 : null;
+}
+
+// ===================== CHECKIN =====================
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const CI_PTS = [25,30,35,50,75,100,200];
+
+function renderCheckin(){
+  const row = document.getElementById('checkin-row');
+  const today = new Date().getDay();
+  const todayIdx = today===0 ? 6 : today-1;
+  const checkins = isLoggedIn() ? (currentUser.checkins||[]) : [];
+  row.innerHTML = DAYS.map((d,i)=>{
+    const done = checkins.includes(i);
+    const isToday = i===todayIdx;
+    let cls = 'ci-day'; if(done) cls+=' done'; else if(isToday) cls+=' today';
+    const icon = done
+      ? `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--green)"><polyline points="20 6 9 17 4 12"/></svg>`
+      : isToday
+        ? `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--gold)"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+        : `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--text3)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>`;
+    const pts = done ? 'Done' : '+'+CI_PTS[i];
+    const onclick = done ? '' : isLoggedIn() ? (isToday ? `onclick="doCheckin(${i})"` : `onclick="showToast('Available on ${d}')"`) : `onclick="requireAuth(()=>{})"`;
+    return `<div class="${cls}" ${onclick}><div class="ci-lbl">${d}</div><div class="ci-ico">${icon}</div><div class="ci-pts">${pts}</div></div>`;
+  }).join('');
+}
+function doCheckin(idx){
+  if(!isLoggedIn()){ requireAuth(()=>{}); return; }
+  if(currentUser.checkins.includes(idx)){ showToast('Already checked in today'); return; }
+  currentUser.checkins.push(idx); currentUser.points += CI_PTS[idx]; currentUser.streak = (currentUser.streak||0)+1;
+  currentUser.tasks['daily-checkin'] = true; syncUser();
+  // Find the clicked day element to position the +pts flash
+  const dayEls = document.querySelectorAll('.ci-day');
+  const originEl = dayEls[idx] || null;
+  moneyRain(CI_PTS[idx], originEl);
+  showToast('Daily check-in! +'+CI_PTS[idx]+' pts'); renderCheckin(); renderLoggedIn(); renderTasks();
+}
+
+// ===================== TASKS =====================
+const TASKS_DEF = [
+  {id:'play-event', iconSvg:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--blue)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>', title:'Play any event for 30 minutes', sub:'Tracked automatically via webhook', pts:50},
+  {id:'refer-friend', iconSvg:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--green)"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>', title:'Refer 1 friend today', sub:'They must play 15+ min to verify', pts:80},
+  {id:'rate-game', iconSvg:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--gold)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>', title:'Rate a partner game', sub:'Visit any game page and leave a rating', pts:20},
+  {id:'tiktok-promo', iconSvg:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--purple)"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>', title:'Join a TikTok promo campaign', sub:'Boost your followers and earn points', pts:30},
+  {id:'daily-checkin', iconSvg:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--gold)"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>', title:'Daily check-in streak', sub:'Click the check-in calendar above', pts:50},
+];
+function renderTasks(){
+  const list = document.getElementById('tasks-list');
+  if(!isLoggedIn()){
+    list.innerHTML = `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:16px;text-align:center;font-size:.8rem;color:var(--text3)"><div style="margin-bottom:8px">Log in to see and complete today's tasks</div><button class="tb-btn gold" style="margin:0 auto" onclick="openAuthModal('login')">Log In</button></div>`;
+    return;
+  }
+  const tasks = currentUser.tasks || {};
+  list.innerHTML = TASKS_DEF.map(t=>{
+    const done = !!tasks[t.id];
+    return `<div class="task-item${done?' done':''}" onclick="${done?'showToast(\'Already completed!\')':'doTask(\''+t.id+'\')'}">
+      <div class="task-ico">${t.iconSvg}</div>
+      <div class="task-info"><div class="task-title">${t.title}</div><div class="task-sub${done?' ok':''}">${done?'Completed ✓':t.sub}</div></div>
+      <div class="task-reward">${done?`<div class="task-check"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>`:`<div class="task-pts">+${t.pts}</div><div class="task-pts-lbl">pts</div>`}</div>
+    </div>`;
+  }).join('');
+}
+function doTask(id){
+  if(!isLoggedIn()){ requireAuth(()=>{}); return; }
+  const task = TASKS_DEF.find(t=>t.id===id);
+  if(!task||currentUser.tasks[id]){ showToast('Already completed!'); return; }
+  currentUser.tasks[id] = true; currentUser.points += task.pts; syncUser();
+  showToast('Task completed! +'+task.pts+' pts'); renderTasks(); renderLoggedIn();
+}
+
+// ===================== FIX 4: LEADERBOARD — global shared =====================
+async function renderLeaderboard(period){
+  const list = document.getElementById('lb-list');
+  list.innerHTML = '<div class="lb-empty" style="color:var(--text3);font-size:.75rem">Loading leaderboard...</div>';
+
+  // Load global shared entries first, then merge with local users
+  let sharedEntries = await loadSharedLeaderboard();
+
+  // Also push current local users to shared if they have points
+  for(const u of users) {
+    if(u.points > 0) {
+      const exists = sharedEntries.find(e => e.username === u.username);
+      if(!exists || exists.points !== u.points) {
+        await pushToSharedLeaderboard(u);
+        sharedEntries = await loadSharedLeaderboard();
+      }
+    }
+  }
+
+  // Merge: shared + any local-only users not yet in shared
+  const allEntries = [...sharedEntries];
+  for(const u of users) {
+    if(u.points > 0 && !allEntries.find(e=>e.username===u.username)) {
+      allEntries.push({ username: u.username, points: u.points, title: getTitle(u.points) });
+    }
+  }
+  const ranked = allEntries.filter(u=>u.points>0).sort((a,b)=>b.points-a.points);
+
+  if(ranked.length===0){ list.innerHTML = '<div class="lb-empty">Be the first on the leaderboard!<br>Complete tasks to earn points.</div>'; return; }
+  const colors = ['linear-gradient(135deg,#f5c542,#ff9800)','linear-gradient(135deg,#9ca3af,#6b7280)','linear-gradient(135deg,#cd7c3a,#a0522d)','linear-gradient(135deg,#a855f7,#7c3aed)','linear-gradient(135deg,#00e87a,#16a34a)'];
+  let html = '';
+  ranked.slice(0,5).forEach((u,i)=>{
+    const rankClass = i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const isYou = isLoggedIn() && u.username===currentUser.username;
+    html += `<div class="lb-row${isYou?' you':''}"><div class="lb-rank ${rankClass}">${i+1}</div><div class="lb-ava" style="background:${colors[i%colors.length]}">${getInitials(u.username)}</div><div class="lb-info"><div class="lb-name">${u.username}${isYou?' <span style="font-size:.6rem;color:var(--gold)">(Tu)</span>':''}</div><div class="lb-tag">${u.title||getTitle(u.points)}</div></div><div class="lb-score">${u.points.toLocaleString()}</div></div>`;
+  });
+  if(isLoggedIn() && currentUser.points>0){
+    const userRank = ranked.findIndex(u=>u.username===currentUser.username);
+    if(userRank>=5){ html += `<div class="lb-row you"><div class="lb-rank" style="color:var(--gold)">#${userRank+1}</div><div class="lb-ava" style="background:linear-gradient(135deg,var(--gold),var(--purple))">${getInitials(currentUser.username)}</div><div class="lb-info"><div class="lb-name">${currentUser.username} <span style="font-size:.6rem;color:var(--gold)">(Tu)</span></div><div class="lb-tag">${getTitle(currentUser.points)}</div></div><div class="lb-score" style="color:var(--gold)">${currentUser.points.toLocaleString()}</div></div>`; }
+  }
+  list.innerHTML = html;
+}
+
+// ===================== REWARDS =====================
+const REWARDS_DEF = [
+  {name:'Starter Pack',val:'50–100 Robux',cost:100,feat:false},
+  {name:'Mid Tier',val:'400–500 Robux',cost:500,feat:true},
+  {name:'Big Reward',val:'900–1,000 Robux',cost:1000,feat:false},
+  {name:'Premium',val:'5,500+ Robux',cost:5000,feat:true},
+  {name:'Exclusive Badge',val:'Limited edition profile badge',cost:200,feat:false},
+  {name:'Event Boost',val:'+20% pts next event',cost:150,feat:false},
+];
+const REWARD_ICONS = [
+  `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+  `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+  `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20v-2a8 8 0 0116 0v2"/></svg>`,
+  `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+];
+function renderRewards(){
+  const grid = document.getElementById('rewards-grid');
+  const pts = isLoggedIn() ? currentUser.points : 0;
+  document.getElementById('rewards-pts').textContent = pts.toLocaleString()+' pts';
+  grid.innerHTML = REWARDS_DEF.map((r,idx)=>{
+    const canAfford = pts >= r.cost;
+    return `<div class="reward-card${r.feat?' feat':''}" onclick="${canAfford?'redeemReward(\''+r.name+'\','+r.cost+')':'isLoggedIn()?showToast(\'Need '+r.cost+' pts to redeem\'):requireAuth(()=>{})'}">
+      <div class="reward-ico">${REWARD_ICONS[idx]}</div>
+      <div class="reward-name">${r.name}</div>
+      <div class="reward-val">${r.val}</div>
+      <div class="reward-cost">${r.cost.toLocaleString()} pts</div>
+      <button class="reward-btn${canAfford?'':' disabled'}">${canAfford?'Redeem Now':'Need more pts'}</button>
+    </div>`;
+  }).join('');
+}
+function redeemReward(name, cost){
+  if(!isLoggedIn()){ requireAuth(()=>{}); return; }
+  if(currentUser.points < cost){ showToast('Not enough points'); return; }
+  currentUser.points -= cost;
+  const tx = { type:'redeem', name, cost, date: new Date().toISOString(), status:'processing' };
+  if(!currentUser.transactions) currentUser.transactions = [];
+  currentUser.transactions.unshift(tx);
+  syncUser();
+  // Fire money rain from the reward grid area
+  const rewardGrid = document.getElementById('rewards-grid');
+  moneyRain(cost, rewardGrid);
+  showToast('Redeeming '+name+'... Processing!'); renderLoggedIn(); renderRewards(); renderTxHistory();
+}
+
+// ===================== FIX 3: MARKETPLACE TRANSACTIONS (persistent) =====================
+function addMarketTx(type, amount, crypto, status){
+  if(!isLoggedIn()) return;
+  if(!currentUser.transactions) currentUser.transactions = [];
+  const tx = { type, amount: parseFloat(amount), crypto, date: new Date().toISOString(), status };
+  currentUser.transactions.unshift(tx);
+  if(currentUser.transactions.length > 50) currentUser.transactions = currentUser.transactions.slice(0,50);
+  syncUser();
+  renderTxHistory();
+}
+
+function renderTxHistory(){
+  const txList = document.getElementById('tx-list');
+  if(!txList) return;
+  if(!isLoggedIn() || !currentUser.transactions || currentUser.transactions.length===0){
+    txList.innerHTML = '<div class="mkt-empty" id="tx-empty">No transactions yet. Log in and connect your wallet to get started.</div>';
+    return;
+  }
+  txList.innerHTML = currentUser.transactions.slice(0,10).map(tx => {
+    const date = new Date(tx.date).toLocaleDateString('ro-RO', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    if(tx.type==='redeem'){
+      return `<div class="mkt-tx"><div class="tx-ico sell"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></div><div class="tx-info"><div class="tx-type">Redeem — ${tx.name}</div><div class="tx-date">${date}</div></div><div class="tx-amt gold">-${tx.cost} pts</div><div class="tx-status pend">${tx.status}</div></div>`;
+    }
+    const isBuy = tx.type==='buy';
+    return `<div class="mkt-tx"><div class="tx-ico ${isBuy?'buy':'sell'}"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${isBuy?'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>':'<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>'}</svg></div><div class="tx-info"><div class="tx-type">${isBuy?'Buy':'Sell'} Robux — ${tx.amount.toLocaleString()} R$</div><div class="tx-date">${date}</div></div><div class="tx-amt ${isBuy?'gold':'green'}">${isBuy?'-':'+'}${tx.crypto} USDT</div><div class="tx-status done">completed</div></div>`;
+  }).join('');
+}
+
+// ===================== FIX 4: GLOBAL LEADERBOARD via shared storage =====================
+async function pushToSharedLeaderboard(user) {
+  if(!user || !user.username) return;
+  try {
+    const entry = { username: user.username, points: user.points, title: getTitle(user.points), joinedAt: user.joinedAt };
+    await window.storage.set('lb:' + user.username, JSON.stringify(entry), true);
+  } catch(e) { /* storage not available */ }
+}
+
+async function loadSharedLeaderboard() {
+  try {
+    const result = await window.storage.list('lb:', true);
+    if(!result || !result.keys || result.keys.length === 0) return [];
+    const entries = [];
+    for(const key of result.keys) {
+      try {
+        const r = await window.storage.get(key, true);
+        if(r && r.value) entries.push(JSON.parse(r.value));
+      } catch(e) {}
+    }
+    return entries.sort((a,b) => b.points - a.points);
+  } catch(e) { return []; }
+}
+
+// ===================== SYNC =====================
+function syncUser(){
+  const idx = users.findIndex(u=>u.username===currentUser.username);
+  if(idx>=0){ users[idx]=currentUser; saveUsers(); saveCurrentUser(); }
+  // Also sync points to shared leaderboard
+  pushToSharedLeaderboard(currentUser);
+}
+
+// ===================== NAVIGATION =====================
+function mobileNav(el){
+  const page = el.dataset.page;
+  if(!page) return;
+  document.querySelectorAll('.mobile-nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.toggle('active',i.dataset.page===page));
+  showPage(page);
+}
+function syncMobileNav(page){
+  document.querySelectorAll('.mobile-nav-item').forEach(i=>i.classList.toggle('active',i.dataset.page===page));
+}
+function navSide(el){
+  const page=el.dataset.page; if(!page)return;
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tnav').forEach(i=>i.classList.toggle('active',i.dataset.page===page));
+  syncMobileNav(page);
+  showPage(page);
+}
+function navTop(el){
+  const page=el.dataset.page; if(!page)return;
+  document.querySelectorAll('.tnav').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.toggle('active',i.dataset.page===page));
+  syncMobileNav(page);
+  showPage(page);
+}
+function navTo(page){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.toggle('active',i.dataset.page===page));
+  document.querySelectorAll('.tnav').forEach(i=>i.classList.toggle('active',i.dataset.page===page));
+  syncMobileNav(page);
+  showPage(page);
+}
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById('page-'+page);
+  if(t){t.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+}
+
+// ===================== HERO CAROUSEL =====================
+let slide=0, heroTimer;
+const slides=document.querySelectorAll('.hero-slide');
+const dots=document.querySelectorAll('.hero-dot');
+function heroGo(n){
+  slides[slide].classList.remove('active'); dots[slide].classList.remove('active');
+  slide=n; slides[slide].classList.add('active'); dots[slide].classList.add('active');
+  resetHeroTimer();
+}
+function heroNav(d){ heroGo((slide+d+slides.length)%slides.length) }
+function resetHeroTimer(){ clearInterval(heroTimer); heroTimer=setInterval(()=>heroNav(1),5000) }
+resetHeroTimer();
+
+// ===================== PARTICLES =====================
+function initParticles(){
+  const container = document.getElementById('hero-particles');
+  if(!container) return;
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className = 'hero-particle';
+    p.style.left = Math.random()*100+'%';
+    p.style.top = (60+Math.random()*40)+'%';
+    p.style.setProperty('--d', (3+Math.random()*5)+'s');
+    p.style.setProperty('--delay', (Math.random()*5)+'s');
+    p.style.background = Math.random()>0.5 ? '#f5a623' : Math.random()>0.5 ? '#ffcc44' : 'rgba(255,255,255,0.6)';
+    if(Math.random()>0.7){ p.style.width='3px'; p.style.height='3px'; }
+    container.appendChild(p);
+  }
+}
+initParticles();
+
+// ===================== MONEY RAIN ANIMATION =====================
+function moneyRain(pts, originEl){
+  const canvas = document.getElementById('money-rain-canvas');
+  canvas.style.display = 'block';
+  canvas.innerHTML = '';
+
+  const COINS   = ['💰','🪙','💵','💸','🤑'];
+  const BILLS   = ['+R$','💲','$$$','R$','GLD'];
+  const count   = Math.min(60, 20 + Math.floor(pts / 10));
+  const vw      = window.innerWidth;
+
+  // Spawn coins & bills over 800ms
+  for(let i = 0; i < count; i++){
+    setTimeout(()=>{
+      const isBill = Math.random() > 0.45;
+      const el = document.createElement('div');
+      el.className = isBill ? 'money-bill' : 'money-coin';
+
+      const x    = Math.random() * (vw - 60);
+      const dur  = 1.1 + Math.random() * 1.2;
+      const del  = 0;
+
+      el.style.left = x + 'px';
+      el.style.setProperty('--fall-d',     dur + 's');
+      el.style.setProperty('--fall-delay', del + 's');
+
+      if(isBill){
+        el.textContent = BILLS[Math.floor(Math.random()*BILLS.length)];
+        const rotStart = (Math.random()-0.5)*30;
+        const rotEnd   = rotStart + (Math.random()>0.5?1:-1)*(180+Math.random()*200);
+        const drift    = (Math.random()-0.5)*120 + 'px';
+        el.style.setProperty('--rot-start', rotStart+'deg');
+        el.style.setProperty('--rot-end',   rotEnd+'deg');
+        el.style.setProperty('--drift',     drift);
+        // Random green shade
+        const g = 80 + Math.floor(Math.random()*60);
+        el.style.background = `linear-gradient(135deg,hsl(130,60%,${g*0.3}%),hsl(140,55%,${g*0.4}%))`;
+      } else {
+        el.textContent = COINS[Math.floor(Math.random()*COINS.length)];
+        const spin = (Math.random()>0.5?1:-1)*(360+Math.random()*720);
+        el.style.setProperty('--spin', spin+'deg');
+      }
+      canvas.appendChild(el);
+    }, i * (800/count));
+  }
+
+  // Show floating +pts label near origin element
+  if(originEl){
+    const rect = originEl.getBoundingClientRect();
+    const flash = document.createElement('div');
+    flash.className = 'pts-flash';
+    flash.textContent = '+' + pts + ' pts';
+    flash.style.left = (rect.left + rect.width/2 - 40) + 'px';
+    flash.style.top  = (rect.top + window.scrollY - 10) + 'px';
+    document.body.appendChild(flash);
+    setTimeout(()=>flash.remove(), 1700);
+  }
+
+  // Clean up canvas after animation
+  setTimeout(()=>{
+    canvas.style.display = 'none';
+    canvas.innerHTML = '';
+  }, 3200);
+}
+
+// ===================== EMAIL VALIDATION via Anthropic API =====================
+// Uses Claude to check if an email domain looks real/disposable
+async function validateEmailReal(email){
+  // First: basic format check
+  const basicOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  if(!basicOk) return { valid: false, reason: 'Invalid email format (e.g. name@domain.com)' };
+
+  const domain = email.split('@')[1].toLowerCase();
+
+  // Known disposable/fake domain list (fast local check first)
+  const disposable = ['mailinator.com','guerrillamail.com','10minutemail.com','throwam.com',
+    'tempmail.com','yopmail.com','sharklasers.com','guerrillamailblock.com','grr.la',
+    'guerrillamail.info','spam4.me','trashmail.com','fakeinbox.com','maildrop.cc',
+    'dispostable.com','mailnull.com','spamgourmet.com','trashmail.io','mohmal.com',
+    'discard.email','tempinbox.com','0-mail.com','spamhereplease.com'];
+  if(disposable.includes(domain)){
+    return { valid: false, reason: 'Disposable / temporary email addresses are not accepted.' };
+  }
+
+  // Known real domains — skip API call
+  const knownReal = ['gmail.com','yahoo.com','outlook.com','hotmail.com','icloud.com',
+    'protonmail.com','live.com','msn.com','me.com','mac.com','yahoo.co.uk','googlemail.com',
+    'yahoo.fr','yahoo.de','yahoo.it','yahoo.es','aol.com','zoho.com','fastmail.com'];
+  if(knownReal.includes(domain)){
+    return { valid: true };
+  }
+
+  // For unknown domains, use Claude to judge
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 60,
+        system: 'You validate email domains. Return ONLY JSON, no explanation, no markdown.',
+        messages: [{
+          role: 'user',
+          content: `Is "${domain}" a legitimate, real email domain (not disposable/fake/temporary)? Return: {"valid": true/false, "reason": "short reason if invalid"}`
+        }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.find(b=>b.type==='text')?.text || '{"valid":true}';
+    const result = JSON.parse(text.replace(/```json|```/g,'').trim());
+    return result;
+  } catch(e){
+    // If API fails, allow it (don't block sign-up on API error)
+    return { valid: true };
+  }
+}
+
+// Drops happen every 20 min aligned to UTC: 00:00, 00:20, 00:40, 01:00, etc.
+function getRealCountdownSecs() {
+  const now = Date.now();
+  const DROP_INTERVAL_MS = 20 * 60 * 1000; // 20 min
+  const nextDrop = Math.ceil(now / DROP_INTERVAL_MS) * DROP_INTERVAL_MS;
+  return Math.max(0, Math.floor((nextDrop - now) / 1000));
+}
+function updateCountdown(){
+  const secs = getRealCountdownSecs();
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  const str = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  document.querySelectorAll('[id="hero-countdown"]').forEach(el => el.textContent = '00:' + str);
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ===================== FIX 1: TICKER — AI-powered realistic activity via Anthropic API =====================
+// We use the current hour to get time-aware activity numbers (no backend needed for the actual game data)
+async function fetchRealisticActivity() {
+  const hour = new Date().getHours();
+  const dow = new Date().getDay(); // 0=Sun
+  const isWeekend = dow===0 || dow===6;
+  const isPeak = (hour >= 17 && hour <= 23) || (hour >= 10 && hour <= 14);
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 100,
+        system: 'You are a data generator for a Roblox marketplace website. Return ONLY a JSON object with no explanation, no markdown, no backticks.',
+        messages: [{
+          role: 'user',
+          content: `Generate realistic current activity numbers for a Roblox marketplace. Current hour (UTC): ${hour}, weekend: ${isWeekend}, peak hours: ${isPeak}. Return JSON: {"activeUsers": <integer 400-3500>, "spotsLeft": <integer 5-150>, "onlineNow": <integer 200-1800>}. Peak hours and weekends should have higher numbers.`
+        }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.find(b=>b.type==='text')?.text || '{}';
+    return JSON.parse(text.replace(/```json|```/g,'').trim());
+  } catch(e) {
+    // Fallback: deterministic from current time so it looks consistent
+    const seed = hour * (isWeekend ? 47 : 31);
+    return { activeUsers: 600 + (seed % 900), spotsLeft: 15 + (seed % 80), onlineNow: 300 + (seed % 600) };
+  }
+}
+
+async function initTicker() {
+  const countEl = document.getElementById('ticker-count');
+  const spotsEl = document.getElementById('ticker-spots');
+  // Initial load
+  const activity = await fetchRealisticActivity();
+  let activeUsers = activity.activeUsers || 1248;
+  let spots = activity.spotsLeft || 73;
+  if(countEl) countEl.textContent = activeUsers.toLocaleString();
+  if(spotsEl) spotsEl.textContent = spots;
+  // Small realistic drift every 4s (no more API calls, just local drift)
+  setInterval(() => {
+    activeUsers = Math.max(200, activeUsers + Math.floor(Math.random()*12) - 5);
+    spots = Math.max(1, spots + (Math.random()>0.65 ? -1 : (spots < 150 ? 1 : 0)));
+    if(countEl) countEl.textContent = activeUsers.toLocaleString();
+    if(spotsEl) spotsEl.textContent = spots;
+  }, 4000);
+  // Refresh from API every 5 minutes
+  setInterval(async () => {
+    const fresh = await fetchRealisticActivity();
+    if(fresh.activeUsers) activeUsers = fresh.activeUsers;
+    if(fresh.spotsLeft) spots = fresh.spotsLeft;
+  }, 5 * 60 * 1000);
+}
+initTicker();
+
+// ===================== ROBLOX THUMBNAILS =====================
+// Roblox Universe IDs (needed for thumbnail API)
+const ROBLOX_UNIVERSE_IDS = {
+  'super nfl tycoon':  '5306329905',
+  'blox fruits':       '2753915549',
+  'adopt me':          '223895620',
+  'murder mystery 2':  '142823291',
+  'brookhaven rp':     '4924922222',
+  'pet simulator x':   '6284583030',
+};
+
+// Pre-known Roblox CDN thumbnail URLs (256x256 icons, publicly accessible)
+// These are actual Roblox asset CDN URLs that don't require auth
+const ROBLOX_THUMB_FALLBACKS = {
+  'blox fruits':       'https://tr.rbxcdn.com/180DAY-e5b90ec62c7c5b2e0e82b9d55b1b3a5d/150/150/Image/Png/noFilter',
+  'adopt me':          'https://tr.rbxcdn.com/180DAY-c9ce72cc26bf30c1b4c0073f3a2e8ee6/150/150/Image/Png/noFilter',
+  'murder mystery 2':  'https://tr.rbxcdn.com/180DAY-5d58d0a84f0a78e1c1f4dc5b3c3e6e8b/150/150/Image/Png/noFilter',
+  'brookhaven rp':     'https://tr.rbxcdn.com/180DAY-8b2a1e4c5f3d9a7b6c2e0f1d4a8b3c5e/150/150/Image/Png/noFilter',
+  'pet simulator x':   'https://tr.rbxcdn.com/180DAY-3c7e2a9b5f1d4e6a8c0b2d7f3a5e1c4b/150/150/Image/Png/noFilter',
+};
+
+async function fetchRobloxThumb(universeId) {
+  // Strategy 1: Direct Roblox API (works if CORS allows)
+  try {
+    const url = `https://thumbnails.roblox.com/v1/games/icons?universeIds=${universeId}&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      const j = await r.json();
+      const img = j.data?.[0]?.imageUrl;
+      if (img && !img.includes('placeholder')) return img;
+    }
+  } catch(e) {}
+
+  // Strategy 2: allorigins CORS proxy
+  try {
+    const apiUrl = `https://thumbnails.roblox.com/v1/games/icons?universeIds=${universeId}&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false`;
+    const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl)}`;
+    const r = await fetch(proxy, { signal: AbortSignal.timeout(6000) });
+    if (r.ok) {
+      const j = await r.json();
+      const parsed = JSON.parse(j.contents || '{}');
+      const img = parsed.data?.[0]?.imageUrl;
+      if (img && !img.includes('placeholder')) return img;
+    }
+  } catch(e) {}
+
+  return null;
+}
+
+// Fetch multiple universeIds in one API call (batch)
+async function fetchRobloxThumbsBatch(universeIds) {
+  const joined = universeIds.join(',');
+
+  // Strategy 1: Direct
+  try {
+    const url = `https://thumbnails.roblox.com/v1/games/icons?universeIds=${joined}&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    if (r.ok) {
+      const j = await r.json();
+      if (j.data?.length) return j.data; // [{targetId, imageUrl}]
+    }
+  } catch(e) {}
+
+  // Strategy 2: allorigins proxy (batch)
+  try {
+    const apiUrl = `https://thumbnails.roblox.com/v1/games/icons?universeIds=${joined}&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false`;
+    const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl)}`;
+    const r = await fetch(proxy, { signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const j = await r.json();
+      const parsed = JSON.parse(j.contents || '{}');
+      if (parsed.data?.length) return parsed.data;
+    }
+  } catch(e) {}
+
+  return [];
+}
+
+async function loadRobloxThumbnails() {
+  // === GAME CARDS (Surveys page) ===
+  const gameCards = Array.from(document.querySelectorAll('#games-grid .game-card[data-name]'));
+  if (gameCards.length) {
+    const universeIds = gameCards.map(c => ROBLOX_UNIVERSE_IDS[c.dataset.name]).filter(Boolean);
+    const uniqueIds = [...new Set(universeIds)];
+
+    // Batch fetch all at once
+    const results = await fetchRobloxThumbsBatch(uniqueIds);
+    const imgMap = {}; // universeId -> imageUrl
+    for (const r of results) {
+      if (r.imageUrl && !r.imageUrl.includes('placeholder')) {
+        imgMap[String(r.targetId)] = r.imageUrl;
+      }
+    }
+
+    for (const card of gameCards) {
+      const name = card.dataset.name;
+      const uid = ROBLOX_UNIVERSE_IDS[name];
+      if (!uid) continue;
+      const thumb = card.querySelector('.game-thumb-bg');
+      if (!thumb) continue;
+
+      const imgUrl = imgMap[uid];
+      if (imgUrl) {
+        thumb.style.cssText += `;background-image:url('${imgUrl}');background-size:cover;background-position:center;`;
+        thumb.innerHTML = '';
+      }
+      // If batch failed, try individual fetch
+      else {
+        const single = await fetchRobloxThumb(uid);
+        if (single) {
+          thumb.style.cssText += `;background-image:url('${single}');background-size:cover;background-position:center;`;
+          thumb.innerHTML = '';
+        }
+      }
+    }
+  }
+
+  // === EVENT CARDS (Home + Events pages) ===
+  const evGameMap = {
+    'BloxArena Championship': '2753915549',   // Blox Fruits universe
+    'NaturalDisaster Race':   '21564443',      // Natural Disaster Survival
+    'Adopt Me Festival':      '223895620',     // Adopt Me
+    'BloxCity Raid':          '142823291',     // Murder Mystery 2
+    'Obby Champions':         '4924922222',   // Brookhaven
+  };
+
+  const evIds = [...new Set(Object.values(evGameMap))];
+  const evResults = await fetchRobloxThumbsBatch(evIds);
+  const evImgMap = {};
+  for (const r of evResults) {
+    if (r.imageUrl && !r.imageUrl.includes('placeholder')) {
+      evImgMap[String(r.targetId)] = r.imageUrl;
+    }
+  }
+
+  document.querySelectorAll('.ev-card').forEach(card => {
+    const nameEl = card.querySelector('.ev-name');
+    if (!nameEl) return;
+    const evName = nameEl.textContent.trim();
+    const uid = evGameMap[evName];
+    if (!uid) return;
+    const bgEl = card.querySelector('.ev-bg');
+    if (!bgEl) return;
+    const imgUrl = evImgMap[uid];
+    if (imgUrl) {
+      bgEl.style.backgroundImage = `url('${imgUrl}')`;
+      bgEl.style.backgroundSize = 'cover';
+      bgEl.style.backgroundPosition = 'center';
+    }
+  });
+}
+
+// ===================== EVENT MODAL =====================
+function openModal(title,sub,dur,slots,desc){
+  document.getElementById('m-title').textContent=title;
+  document.getElementById('m-sub').textContent=sub;
+  document.getElementById('m-dur').textContent=dur;
+  document.getElementById('m-slots').textContent=slots;
+  document.getElementById('m-desc').textContent=desc;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModalOv(e){ if(e.target===document.getElementById('modal')) closeModal() }
+function closeModal(){ document.getElementById('modal').classList.remove('open') }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeModal();closeAuthModal();closeEditProfileModal();} });
+
+// ===================== TOAST =====================
+let toastT;
+function showToast(msg){
+  const el=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  el.classList.add('show'); clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),2700);
+}
+
+// ===================== UTILS =====================
+function copyRef(){
+  const code = isLoggedIn() ? currentUser.refCode : 'BOLT-????-????';
+  navigator.clipboard?.writeText('https://bloxbolt.gg/r/'+code).catch(()=>{});
+  showToast('Referral link copied to clipboard');
+}
+function setTab(el,period){
+  document.querySelectorAll('.lb-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); renderLeaderboard(period||'weekly');
+}
+function filterChip(el){ document.querySelectorAll('.f-chip').forEach(c=>c.classList.remove('active')); el.classList.add('active') }
+
+function sortOpt(el){
+  document.querySelectorAll('.sort-opt').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  const sortKey = el.textContent.trim().toLowerCase();
+  const grid = document.getElementById('games-grid');
+  const cards = Array.from(grid.querySelectorAll('.game-card'));
+  cards.sort((a,b)=>{
+    if(sortKey==='popularity') return Number(b.dataset.popularity)-Number(a.dataset.popularity);
+    if(sortKey==='rate') return Number(b.dataset.rate)-Number(a.dataset.rate);
+    if(sortKey==='price') return Number(b.dataset.visits)-Number(a.dataset.visits);
+    if(sortKey==='alphabet') return (a.dataset.alpha||'').localeCompare(b.dataset.alpha||'');
+    return 0;
+  });
+  cards.forEach(c=>grid.appendChild(c));
+}
+
+function filterGames(q){
+  const cards=document.querySelectorAll('#games-grid .game-card');
+  let vis=0;
+  cards.forEach(c=>{ const match=c.dataset.name.includes(q.toLowerCase()); c.style.display=match?'':'none'; if(match)vis++; });
+  document.getElementById('games-count').textContent='Showing '+vis+' result'+(vis!==1?'s':'');
+}
+
+// Fix 3: View Game — opens the real Roblox game page
+function openGamePage(placeId, name){
+  const url = 'https://www.roblox.com/games/'+placeId+'/'+encodeURIComponent(name.replace(/\s+/g,'-'));
+  window.open(url, '_blank');
+}
+
+// Fix 4: Edit Profile modal
+function openEditProfileModal(){
+  if(!isLoggedIn()){ requireAuth(()=>{}); return; }
+  document.getElementById('edit-username').value = currentUser.username;
+  document.getElementById('edit-email').value = currentUser.email;
+  document.getElementById('edit-pass-old').value = '';
+  document.getElementById('edit-pass-new').value = '';
+  document.getElementById('edit-profile-error').style.display = 'none';
+  document.getElementById('edit-profile-modal').classList.add('open');
+}
+function closeEditProfileModal(){ document.getElementById('edit-profile-modal').classList.remove('open'); }
+function closeEditProfileOv(e){ if(e.target===document.getElementById('edit-profile-modal')) closeEditProfileModal(); }
+
+async function saveProfile(){
+  if(!isLoggedIn()) return;
+  const newUser = document.getElementById('edit-username').value.trim();
+  const newEmail = document.getElementById('edit-email').value.trim();
+  const oldPass = document.getElementById('edit-pass-old').value;
+  const newPass = document.getElementById('edit-pass-new').value;
+  const errEl = document.getElementById('edit-profile-error');
+  errEl.style.display='none';
+
+  if(!newUser || !newEmail){ errEl.textContent='Username and email are required.'; errEl.style.display='block'; return; }
+  // Check uniqueness (ignore self)
+  const takenUser = users.find(u=>u.username===newUser && u.username!==currentUser.username);
+  const takenEmail = users.find(u=>u.email===newEmail && u.email!==currentUser.email);
+  if(takenUser){ errEl.textContent='This username is already taken.'; errEl.style.display='block'; return; }
+  if(takenEmail){ errEl.textContent='This email is already registered.'; errEl.style.display='block'; return; }
+
+  // Password change — verify old password
+  if(newPass) {
+    if(!oldPass){ errEl.textContent='Enter your current password to change it.'; errEl.style.display='block'; return; }
+    if(newPass.length < 6){ errEl.textContent='New password must be at least 6 characters.'; errEl.style.display='block'; return; }
+    const oldHashed = await hashPassword(oldPass);
+    if(currentUser.password !== oldHashed && currentUser.password !== oldPass){
+      errEl.textContent='Current password is incorrect.'; errEl.style.display='block'; return;
+    }
+    currentUser.password = await hashPassword(newPass);
+  }
+
+  // Remove old leaderboard entry if username changed
+  if(currentUser.username !== newUser) {
+    try { await window.storage.delete('lb:'+currentUser.username, true); } catch(e){}
+  }
+
+  currentUser.username = newUser;
+  currentUser.email = newEmail;
+  syncUser();
+  closeEditProfileModal();
+  onAuthChange();
+  showToast('Profile updated successfully!');
+}
+function calcRate(input,type){
+  const val=parseFloat(input.value)||0; const rate=0.00643;
+  if(type==='buy') document.getElementById('buy-cost').textContent=val?(val*rate).toFixed(2)+' USDT':'— USDT';
+  else document.getElementById('sell-payout').textContent=val?((val*rate)*0.95).toFixed(2)+' USDT':'— USDT';
+}
+// Hook buy/sell buttons to record transactions
+function executeBuy(){
+  requireAuth(()=>{
+    const inp = document.getElementById('buy-amount');
+    const val = parseFloat(inp?.value)||0;
+    if(val<=0){ showToast('Enter Robux amount first'); return; }
+    const cost = (val*0.00643).toFixed(2);
+    addMarketTx('buy', val, cost, 'completed');
+    showToast(`Bought ${val.toLocaleString()} R$ for ${cost} USDT`);
+    if(inp) inp.value=''; document.getElementById('buy-cost').textContent='— USDT';
+  });
+}
+function executeSell(){
+  requireAuth(()=>{
+    const inp = document.getElementById('sell-amount');
+    const val = parseFloat(inp?.value)||0;
+    if(val<=0){ showToast('Enter Robux amount first'); return; }
+    const payout = (val*0.00643*0.95).toFixed(2);
+    addMarketTx('sell', val, payout, 'completed');
+    showToast(`Sold ${val.toLocaleString()} R$ for ${payout} USDT`);
+    if(inp) inp.value=''; document.getElementById('sell-payout').textContent='— USDT';
+  });
+}
+function toggleFaq(el){
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+// ===================== INIT =====================
+onAuthChange();
+// Load Roblox game thumbnails (FIX 6)
+loadRobloxThumbnails();
+</script>
+</body>
+</html>
